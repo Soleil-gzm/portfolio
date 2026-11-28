@@ -1,6 +1,38 @@
 {
   "verified_at": "2026-11-24",
   "note": "所有页面数字必须能追溯到本文件 sources 中的路径或核验命令；修改数字时先改这里。",
+  "harness": {
+    "display_name": "Bale Coding Agent Harness",
+    "visibility": "public",
+    "repo": "https://github.com/Soleil-gzm/Bale_Coding_Agent_Harness",
+    "verified_at": "2026-11-28",
+    "stage": "runtime + eval（已完成 MVP）",
+    "requires_python": ">=3.11",
+    "cli_commands": 12,
+    "http_routes": 9,
+    "builtin_tools": 13,
+    "env_vars": 32,
+    "tests_passed": 578,
+    "tests_skipped": 7,
+    "docker_integration_tests_passed": 13,
+    "golden_tasks": 20,
+    "golden_split": { "read": 5, "edit": 6, "test": 3, "recovery": 3, "security": 3 },
+    "baseline_resolved": 12,
+    "candidate_resolved": 15,
+    "verdict": "improved",
+    "new_failures": 0,
+    "hermetic": true,
+    "model": "qwen3:8b (local ollama)",
+    "repeat": 1,
+    "oracle_execution": "host",
+    "sources": [
+      "../mult_agent/mult_agent/example/Bale_Coding_Agent_Harness/docs/evaluation/baselines/golden-v1.json",
+      "../mult_agent/mult_agent/example/Bale_Coding_Agent_Harness/docs/evaluation/20261128-golden-v1-baseline.md",
+      "../mult_agent/mult_agent/example/Bale_Coding_Agent_Harness/docs/evaluation/20261128-golden-v1-candidate-harness.md",
+      "../mult_agent/mult_agent/example/Bale_Coding_Agent_Harness/docs/review/review-report.md",
+      "../mult_agent/mult_agent/example/Bale_Coding_Agent_Harness/docs/evaluation/README.md"
+    ]
+  },
   "agent": {
     "display_name": "工具调用型对话修复 Agent",
     "stage": "ReAct 运行时 + Planning&Executor + 服务化（检测 / 回退 / 受限改写）",
