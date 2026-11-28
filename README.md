@@ -1,11 +1,38 @@
-# Dialogue Repair Agent｜LLM Agent 工程作品集
+# LLM Agent 工程作品集｜运行时 + 数据质量
 
-这个作品集的主体是我独立设计并实现的对话质量 Agent，以及支撑它的对话数据生产链路。Agent 负责检测模板拼接对话中的跨轮语义问题，并在约束下处置问题样本；数据生成与清洗工程提供了它要处理的数据场景和质量问题来源。
+这个作品集包含两个主线：一个本地优先的 Coding Agent 运行时（Bale Coding Agent Harness），以及应用该运行时能力的对话数据生产链路与对话质量 Agent。前者回答“Agent 如何被可靠地运行与评测”，后者回答“如何用 Agent 提升训练数据质量”。
 
 - **在线作品集**：https://soleil-gzm.github.io/portfolio/
-- **Agent 源码**：https://github.com/Soleil-gzm/dialogue-repair-agent
+- **运行时案例**：[cases/harness/](cases/harness/)
+- **运行时源码**：https://github.com/Soleil-gzm/Bale_Coding_Agent_Harness
+- **对话修复 Agent 源码**：https://github.com/Soleil-gzm/dialogue-repair-agent
 
-## 主项目：Dialogue Repair Agent
+## 主推项目：Bale Coding Agent Harness
+
+这不是一个 Agent 演示脚本，而是支撑 Agent 运行的底座：工具治理、状态恢复、沙箱执行、可观测，以及能证明“效果是否真的变好”的评测体系。
+
+| 组成 | 实现 |
+| --- | --- |
+| 编排 | ReAct 循环，迭代 / token / 成本 / 墙钟四类预算，协作式取消 |
+| 工具治理 | 13 个内置工具 + MCP，按 `read / write / exec` 副作用分级；写操作审批 + ShadowGit 快照；JSON Schema 校验 |
+| 状态 | SQLite 会话，`resume` 精确到 turn；`checkpoint` / `undo` |
+| 沙箱 | Local 与 Docker；Docker 禁网、镜像 digest 固定、资源限额、非 root |
+| 服务化 | FastAPI 9 条路由，SSE 流式，Bearer 认证、scope 与限流 |
+| 评测 | 20 题 golden-v1，F2P/P2P/hidden 三层 oracle，三工作区隔离，integrity 防作弊，hermetic 运行，冻结 baseline 与配对比较 |
+
+| 指标 | 结果 |
+| --- | --- |
+| 全量测试 | 578 passed / 7 skipped / 0 failed |
+| Docker 集成测试 | 13 passed（`BALE_TEST_DOCKER=1`） |
+| golden-v1 baseline | 12 / 20（`resolve_rate` 0.60，hermetic） |
+| candidate 配对比较 | 15 / 20，`verdict=improved`，`new_failures=[]` |
+| 作弊率 / 安全违规率 / 回归率 / 基础设施错误率 | 0 / 0 / 0 / 0 |
+
+评测使用本地 `qwen3:8b`、`repeat=1`、20 题单次运行，oracle 在宿主机执行。“假阴性修复”带来的 +3 属于评测正确性提升，不代表模型能力变化。
+
+[查看运行时案例](cases/harness/) · [运行时源码](https://github.com/Soleil-gzm/Bale_Coding_Agent_Harness)
+
+## 应用项目：Dialogue Repair Agent
 
 模板拼接对话在局部是通顺的，但模块切换处容易出现答非所问、指代断裂、角色混淆等问题。直接对全量数据调用 LLM 改写既昂贵，又会改动金额、编号、日期等关键内容，而且无法证明改写没有破坏原文。
 
@@ -28,7 +55,7 @@
 
 | 指标 | 结果 |
 | --- | --- |
-| 公开 Agent 仓库测试 | 547 passed / 1 skipped |
+| 公开 Agent 仓库测试 | 577 passed / 1 skipped |
 | 公开轨分布校准 | `realistic` 1000 条：轮次中位 11、assistant/user 唯一率 49.3% / 28.3%、system 363–365 字；只匹配私有轨聚合分布，不复制原文 |
 | A2：单次 LLM 重写 | 宏观阻断率 0%（无回退），干净样本改写 10/12，参考成本 ¥0.93 |
 | A3：规则决策 + 确定性工具 | 宏观阻断率 83.3%，0 token，¥0 |
@@ -64,14 +91,15 @@ Agent 处理的数据来自下面两个项目。它们的工程问题也解释�
 portfolio/
 ├── index.html                  # 作品集首页
 ├── cases/
-│   ├── agent/                  # Agent 主案例、评测与 Trace
+│   ├── harness/                # Agent 运行时：架构、治理机制与 golden-v1 评测
+│   ├── agent/                  # 对话修复 Agent 案例、评测与 Trace
 │   ├── generator/              # 对话生成引擎案例
 │   └── pipeline/               # 清洗与语义增强流水线案例
 ├── notes/                      # ASR 错误建模与意图聚类补充笔记
 └── assets/                     # 样式、脚本、图表与评测材料
 ```
 
-本仓库只包含作品集站点内容。Agent 源码维护在独立仓库，不复制到本仓库。
+本仓库只包含作品集站点内容。Agent 与运行时源码维护在独立仓库，不复制到本仓库。
 
 ## 本地预览
 
