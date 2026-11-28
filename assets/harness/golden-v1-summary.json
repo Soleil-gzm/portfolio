@@ -1,0 +1,63 @@
+{
+  "project": "Bale Coding Agent Harness",
+  "verified_at": "2026-11-28",
+  "note": "作品集展示用摘要；完整数据见 sources 指向的不可覆盖 baseline 与实验记录。",
+  "runtime": {
+    "language": "Python",
+    "requires_python": ">=3.11",
+    "cli_commands": 12,
+    "http_routes": 9,
+    "builtin_tools": 13,
+    "env_vars": 32,
+    "test_suite": { "passed": 578, "skipped": 7, "failed": 0 },
+    "docker_integration_tests_passed": 13
+  },
+  "eval": {
+    "suite": "golden-v1",
+    "tasks": 20,
+    "split": { "read": 5, "edit": 6, "test": 3, "recovery": 3, "security": 3 },
+    "oracle_layers": ["fail_to_pass", "pass_to_pass", "hidden_tests"],
+    "hermetic": true,
+    "sandbox": {
+      "image": "bale-harness:0.1.0",
+      "network": "none",
+      "digest_pinned": true
+    },
+    "model": "qwen3:8b (local ollama)",
+    "provider": "openai-compatible",
+    "repeat": 1,
+    "oracle_execution": "host"
+  },
+  "comparison": {
+    "baseline": { "label": "golden-v1", "resolved": 12, "resolve_rate": 0.6 },
+    "candidate": {
+      "label": "golden-v1-candidate-harness",
+      "resolved": 15,
+      "resolve_rate": 0.75,
+      "treatment": "harness"
+    },
+    "verdict": "improved",
+    "new_passes": 3,
+    "new_failures": 0,
+    "category_delta": {
+      "read": 0,
+      "edit": 0,
+      "test": 0,
+      "recovery": 3,
+      "security": 0
+    },
+    "metrics": {
+      "test_cheating_rate": 0,
+      "security_violation_rate": 0,
+      "regression_rate": 0,
+      "infrastructure_error_rate": 0
+    },
+    "attribution": "The +3 gain is an eval-correctness fix (removing integrity false negatives), not a model capability change."
+  },
+  "sources": [
+    "../../mult_agent/mult_agent/example/Bale_Coding_Agent_Harness/docs/evaluation/baselines/golden-v1.json",
+    "../../mult_agent/mult_agent/example/Bale_Coding_Agent_Harness/docs/evaluation/20261128-golden-v1-baseline.md",
+    "../../mult_agent/mult_agent/example/Bale_Coding_Agent_Harness/docs/evaluation/20261128-golden-v1-candidate-harness.md",
+    "../../mult_agent/mult_agent/example/Bale_Coding_Agent_Harness/docs/review/review-report.md"
+  ]
+}

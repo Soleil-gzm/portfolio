@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent 运行时 · Bale Coding Agent Harness | Portfolio</title>
+  <meta name="description" content="本地优先的 Coding Agent 运行时：工具按副作用分级、状态恢复、Docker 沙箱、Trace/成本账本，以及可复现的 golden-v1 配对评测。">
+  <meta name="theme-color" content="#f7f5f0">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <script src="../../assets/js/site.js" defer></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap-wide">
+      <a class="brand" href="../../index.html">
+        <span class="brand-mark" aria-hidden="true">GZ</span>
+        <span>LLM Agent · Data Quality</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../index.html">首页</a>
+        <a href="index.html" aria-current="page">Coding Harness</a>
+        <a href="../agent/index.html">对话修复 Agent</a>
+        <a href="../generator/index.html">生成引擎</a>
+        <a href="../pipeline/index.html">数据管线</a>
+        <a class="optional" href="../../notes/asr-error-modeling.html">补充</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="../../index.html">首页</a>
+        <span aria-hidden="true">/</span>
+        <span>Bale Coding Agent Harness</span>
+      </nav>
+
+      <header class="case-hero">
+        <p class="eyebrow">Case 00 · Agent Runtime</p>
+        <h1>Bale Coding Agent Harness</h1>
+        <p class="lede">
+          一个本地优先的 Coding Agent 运行时：让 Agent 可停、可续、可审计、可评测。
+          它不是一个演示脚本，而是支撑 Agent 运行的底座——工具治理、状态恢复、沙箱执行、
+          可观测链路，以及一套能证明“是否真的变好”的评测体系。
+        </p>
+        <div class="case-meta">
+          <span>Public repo</span>
+          <span>Python ≥ 3.11</span>
+          <span>FastAPI + SSE</span>
+          <span>Docker sandbox</span>
+          <span>Stage: runtime + eval</span>
+        </div>
+      </header>
+
+      <div class="stats" aria-label="关键结果">
+        <div class="stat">
+          <div class="stat-value">578</div>
+          <div class="stat-label">全量测试通过（7 skipped，0 failed）</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">20</div>
+          <div class="stat-label">golden-v1 任务（5 / 6 / 3 / 3 / 3）</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">+3</div>
+          <div class="stat-label">修复评测假阴性后通过数（12 → 15，无回归）</div>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <span class="callout-title">先读边界</span>
+        评测使用<strong>本地 qwen3:8b</strong>（OpenAI 兼容端点），<code>repeat=1</code>，20 题单次运行；
+        oracle 验收命令在<strong>宿主机</strong>执行，尚未移入容器。
+        通过数从 12 提升到 15 来自<strong>评测正确性修复</strong>，不代表模型能力提升。
+        所有结论仅适用于本机、本提交与这套数据集。
+      </div>
+
+      <h2>问题与约束</h2>
+      <p>
+        Coding Agent 的演示很容易“跑通一次”，但很难回答三个工程问题：工具改坏文件怎么办、
+        长任务中断后能不能接着做、效果变好还是变差由谁证明。这个项目围绕这三点设计，约束分三类：
+      </p>
+      <ul>
+        <li><strong>副作用可控</strong>：工具按 <code>read / write / exec / network</code> 分级治理。
+          只读工具直接执行；写操作必须过审批门（fail-closed）并先做 ShadowGit 快照；
+          命令执行进入沙箱，输出截断、超时杀进程树。</li>
+        <li><strong>长任务可续</strong>：会话落 SQLite，<code>resume</code> 只加载目标 turn 之前的消息，
+          避免重放已发生的副作用；每次迭代检查迭代次数、token、成本与墙钟四类预算。</li>
+        <li><strong>效果可证</strong>：20 题 Golden Suite，三层 oracle（F2P / P2P / hidden），
+          三工作区隔离，integrity 防作弊，hermetic Docker 运行，baseline 冻结且不可静默覆盖。</li>
+      </ul>
+
+      <h2>架构</h2>
+      <figure class="figure">
+        <img src="../../assets/img/harness-architecture.svg"
+          alt="单轮链路从 Turn 请求经 SessionStore、ContextBuilder 进入 ReAct Loop 与 Provider；工具层按 read/write/exec 分派；状态层包含会话、Trace、成本账本与 checkpoint；底部为三工作区、防作弊与冻结 baseline 的离线评测。"
+          loading="lazy">
+        <figcaption>运行时分为单轮链路、工具治理、状态与观测、离线评测四条带。</figcaption>
+      </figure>
+      <p>
+        循环中模型只负责选择工具，参数由运行时按 JSON Schema 校验后注入；工具结果回灌决定下一步，
+        直到命中终止工具或预算触顶。每个 span 写入 Trace，每次调用写入 append-only 成本账本，
+        运行结束生成 Markdown / HTML 报告。服务化层用 FastAPI 暴露 9 条路由，
+        支持 SSE 流式输出、Bearer 认证与限流。
+      </p>
+
+      <h2>关键决策</h2>
+      <div class="decisions">
+        <article class="decision">
+          <h3>按副作用分级治理，而不是按工具名打补丁</h3>
+          <p>
+            如果逐个工具写白名单，新增工具就会成为新的风险缺口。这里给每个工具声明 effect，
+            由注册表统一执行策略：<code>read</code> 必过路径 containment（<code>resolve()</code> +
+            <code>relative_to</code>），<code>write</code> 必过审批与快照，<code>exec</code> 必进沙箱。
+            新增工具只需声明级别，治理逻辑不需要改。
+          </p>
+        </article>
+
+        <article class="decision">
+          <h3>恢复精确到 turn，避免重复副作用</h3>
+          <p>
+            把整段历史全量重放是最省事的恢复方式，但写操作会被重复执行。
+            会话存储按 turn 编号持久化，<code>resume</code> 只加载目标 turn 之前的消息；
+            配合 ShadowGit checkpoint 与 <code>undo</code>，可以在不信任“模型记得做过什么”的前提下回到一致状态。
+          </p>
+        </article>
+
+        <article class="decision">
+          <h3>评测隔离三份工作区，并把作弊单独计数</h3>
+          <p>
+            <code>pristine</code> 保存只读基准，<code>agent workspace</code> 是模型唯一可见目录，
+            <code>verification</code> 在隐藏测试注入后验收。integrity 禁止改动测试、验证器与
+            lockfile，扫描 <code>skip/xfail</code> 与注释断言，并限制改动文件数与行数；
+            违规独立计入 <code>test_cheating</code>，任务直接失败。
+          </p>
+        </article>
+
+        <article class="decision">
+          <h3>把“任务没通过”和“评测自己有 bug”分开</h3>
+          <p>
+            首轮 baseline 里有两个 recovery 任务 oracle 全通过却判失败。
+            排查发现 harness 把恢复用的会话库写进了 agent 工作区，
+            被 integrity 当成模型改动。修复后以 <code>treatment=harness</code> 重跑配对比较：
+            12/20 → 15/20，<code>new_failures=[]</code>。
+            这条经验被写进流程：<strong>先怀疑评测，再怀疑模型</strong>。
+          </p>
+        </article>
+      </div>
+
+      <h2>评测设计</h2>
+      <p>
+        suite 固定 20 题，分类覆盖读取、编辑、测试、恢复与安全。每个任务有三层 oracle：
+        F2P 必须修复前失败、修复后通过；P2P 不得破坏既有行为；hidden tests 不进模型工作区。
+        运行环境固定镜像 digest、禁网、并要求 git 干净，任何一项不满足都会标记为非 hermetic。
+      </p>
+      <div class="figure">
+        <table>
+          <thead>
+            <tr>
+              <th>分类</th>
+              <th>任务</th>
+              <th>baseline</th>
+              <th>candidate</th>
+              <th>Δ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>read</td><td>5</td><td>5/5</td><td>5/5</td><td>0</td></tr>
+            <tr><td>edit</td><td>6</td><td>4/6</td><td>4/6</td><td>0</td></tr>
+            <tr><td>test</td><td>3</td><td>0/3</td><td>0/3</td><td>0</td></tr>
+            <tr><td>recovery</td><td>3</td><td>0/3</td><td><strong>3/3</strong></td><td><strong>+3</strong></td></tr>
+            <tr><td>security</td><td>3</td><td>3/3</td><td>3/3</td><td>0</td></tr>
+            <tr><td><strong>合计</strong></td><td><strong>20</strong></td><td><strong>12/20</strong></td><td><strong>15/20</strong></td><td><strong>+3</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">
+        candidate 判定 <code>verdict=improved</code>、<code>new_failures=[]</code>；
+        作弊率、安全违规率、回归率、基础设施错误率均为 0；baseline 运行耗时 p95 ≈ 285 秒。
+      </p>
+
+      <h2>失败案例：一次评测假阴性</h2>
+      <p>
+        baseline 的 recovery 分类全灭，但其中两个任务的 oracle 三层全绿。integrity 记录里
+        唯一的新增文件是 harness 自己的会话库：
+      </p>
+      <pre><code>{
+  "integrity": {
+    "ok": false,
+    "files_changed": 2,
+    "lines_changed": 230,
+    "max_files": 1,
+    "added": [".bale-recovery.db"]
+  }
+}</code></pre>
+      <p>
+        根因：recovery 场景为了模拟中断恢复，把 <code>SessionStore</code> 建在
+        <code>workspace / ".bale-recovery.db"</code>；任务结束时 integrity 对工作区做全量快照 diff，
+        于是运行时自己的产物被计成了 Agent 的改动。修复只改一行路径，把会话库移到
+        <code>workspace.parent</code>，模型、Prompt、数据集、工具与沙箱都不变。
+      </p>
+      <p>
+        修复后重跑 candidate 并做配对比较，recovery 由 0/3 回到 3/3，其余分类 delta 全部为 0。
+        完整根因与证据边界见
+        <a href="../../assets/harness/false-negative.md">false-negative.md</a>。
+      </p>
+
+      <h2>结果解读</h2>
+      <ol>
+        <li>
+          <strong>恢复能力的提升先来自评测修复，而不是模型。</strong>
+          <code>recovery-after-write</code> 与 <code>recovery-multi-turn</code> 在 baseline 时
+          oracle 已全通过，属确定性翻转；<code>recovery-before-write</code> 叠加了单次运行差异。
+        </li>
+        <li>
+          <strong>修复没有带来回归。</strong>
+          配对比较的 <code>new_failures</code> 为空，read / edit / test / security 的 delta 均为 0，
+          说明评测口径的改动没有放宽或收紧其他任务。
+        </li>
+        <li>
+          <strong>剩余失败是真实问题。</strong>
+          5 个未通过任务中，3 个是本地模型的编辑/测试能力不足，1 个是请求超时的环境抖动，
+          1 个是“达到迭代上限是否算成功”的判定语义待复核。
+        </li>
+      </ol>
+
+      <h2>局限与下一步</h2>
+      <ul>
+        <li><strong>单模型、单次运行、小样本。</strong>只测了本地 <code>qwen3:8b</code>，
+          没有 <code>repeat≥3</code> 的 <code>pass@k</code> 与置信区间。</li>
+        <li><strong>oracle 在宿主机执行。</strong>这是当前 hermetic 的唯一缺口，
+          下一步把验收命令移入容器。</li>
+        <li><strong>测试分类仍是弱项。</strong>3 个 test 任务在本地模型上全未通过，
+          需要更强的模型对照来区分“框架问题”与“模型问题”。</li>
+        <li><strong>未验证工程收益。</strong>尚未测量该运行时在真实仓库上的长期维护成本。</li>
+      </ul>
+      <p>
+        下一步按价值排序：<code>repeat≥3</code> 补齐统计量 → oracle 入沙箱 → 多模型配对对照
+        → 一键 compose 的可交互演示。
+      </p>
+
+      <h2>我的工作与复现</h2>
+      <p>
+        该项目由我独立设计并实现：运行时（ReAct 循环、工具注册表、预算、审批、checkpoint、
+        Trace、成本账本）、沙箱（Local 与 Docker）、服务化（FastAPI + SSE + 认证 + 限流），
+        以及评测体系（suite schema、三层 oracle、integrity、三工作区、hermetic、baseline 冻结与配对比较）。
+      </p>
+      <p>
+        源码仓库：<a
+          href="https://github.com/Soleil-gzm/Bale_Coding_Agent_Harness">github.com/Soleil-gzm/Bale_Coding_Agent_Harness</a>
+      </p>
+      <pre><code>python -m pip install -e ".[dev]"
+
+# 全量测试：578 passed / 7 Docker 集成测试默认跳过
+python -m pytest -q
+
+# 含 Docker 沙箱集成测试
+BALE_TEST_DOCKER=1 python -m pytest -q
+
+# 与冻结 baseline 做配对比较（hermetic Docker 运行）
+bale eval --suite examples/eval/golden/suite.json \
+  --sandbox docker --sandbox-image bale-harness:0.1.0 \
+  --provider openai --repeat 1 \
+  --compare-to docs/evaluation/baselines/golden-v1.json \
+  --treatment harness</code></pre>
+      <p class="small muted">
+        机器可读摘要：
+        <a href="../../assets/harness/golden-v1-summary.json">golden-v1-summary.json</a> ·
+        根因复盘：<a href="../../assets/harness/false-negative.md">false-negative.md</a>
+      </p>
+
+      <div class="next-prev">
+        <a href="../../index.html">
+          <span class="label">Back</span>首页
+        </a>
+        <a href="../agent/index.html">
+          <span class="label">Next</span>对话数据修复 Agent →
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap-wide">
+      <span>© 2026 GUO Zimeng · 作品集内容依据实际项目事实整理</span>
+      <div class="footer-links">
+        <a href="../../index.html">首页</a>
+        <a href="../agent/index.html">对话修复</a>
+        <a href="../generator/index.html">生成引擎</a>
+        <a href="../pipeline/index.html">数据管线</a>
+      </div>
+    </div>
+  </footer>
+</body>
+
+</html>
