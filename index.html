@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LLM Agent · Runtime &amp; Evaluation | Portfolio</title>
-  <meta name="description" content="LLM Agent 工程作品集：ReAct 决策循环与 Planning&amp;Executor、工具契约与预算护栏、FastAPI + Docker 服务化、Ollama RAG，以及六臂单变量消融评测。">
+  <meta name="description" content="LLM Agent 工程作品集：Coding Agent Harness（工具治理、沙箱、golden-v1 可复现评测）、ReAct 与 Planning&amp;Executor 决策、工具契约、FastAPI + Docker 服务化、Ollama RAG，以及对话数据生成清洗链路。">
   <meta name="theme-color" content="#f7f5f0">
   <link rel="stylesheet" href="assets/css/site.css">
   <script src="assets/js/site.js" defer></script>
@@ -20,7 +20,8 @@
       </a>
       <nav class="site-nav" aria-label="主导航">
         <a href="index.html" aria-current="page">首页</a>
-        <a href="cases/agent/index.html">Agent</a>
+        <a href="cases/harness/index.html">Coding Harness</a>
+        <a href="cases/agent/index.html">对话修复 Agent</a>
         <a href="cases/generator/index.html">生成引擎</a>
         <a href="cases/pipeline/index.html">数据管线</a>
         <a class="optional" href="notes/asr-error-modeling.html">补充</a>
@@ -32,9 +33,14 @@
     <section class="hero">
       <div class="wrap">
         <p class="eyebrow">LLM Agent · Runtime &amp; Evaluation</p>
-        <h1>Dialogue Repair Agent</h1>
-        <p class="hero-subtitle">ReAct 决策循环 · 工具契约 · 服务化与可评测</p>
+        <h1>LLM Agent 工程</h1>
+        <p class="hero-subtitle">Coding Harness · 工具契约 · 服务化与可复现评测</p>
         <div class="lede">
+          <p>
+            我关注的不只是让 Agent 跑通一次，而是让它可被交付：工具副作用可控、任务中断可恢复、
+            效果能被评测证明。为此我独立实现了一个本地优先的 <strong>Coding Agent Harness</strong>
+            （运行时、沙箱、服务化与评测体系）；另一条主线，是用工具调用型 Agent 提升对话训练数据的质量。
+          </p>
           <p>
             在数据生产阶段，我负责可控多轮对话生成引擎的架构设计与主要实现，
             根据条件组合和模块路径生成合成训练数据，解决人工编写难以覆盖复杂场景组合的问题。
@@ -47,30 +53,31 @@
           <p>
             我在前两个项目中发现，规则流程能够处理结构和实体问题，却难以覆盖模块切换处的
             答非所问与衔接生硬；全量调用 LLM 改写又会增加成本，并引入内容保真风险。
-            因此，我把它做成一个带工具契约的 Agent 运行时：模型在 ReAct 循环里只选择工具，
+            因此，我把它做成一个带工具契约的<strong>对话修复 Agent</strong>：模型在 ReAct 循环里只选择工具，
             参数由运行时注入；默认逐轮检查，长对话可切到 Planning&amp;Executor 先选候选轮再精查。
-            运行时提供四维预算、Trace、checkpoint 与 cassette 回放，并已通过 FastAPI 与
+            该 Agent 的运行时提供四维预算、Trace、checkpoint 与 cassette 回放，并已通过 FastAPI 与
             Docker Compose 服务化；评测用六臂单变量消融，证明每个设计选择的净收益。
           </p>
         </div>
 
         <div class="stats" aria-label="关键结果">
           <div class="stat">
-            <div class="stat-value">577</div>
-            <div class="stat-label">开源切片测试通过（1 skipped）</div>
+            <div class="stat-value">578</div>
+            <div class="stat-label">Coding Harness 全量测试通过（7 skipped）</div>
           </div>
           <div class="stat">
-            <div class="stat-value">98.3%</div>
-            <div class="stat-label">宏观阻断率（A4，120 条程序化缺陷）</div>
+            <div class="stat-value">20</div>
+            <div class="stat-label">golden-v1 任务（三层 oracle · hermetic）</div>
           </div>
           <div class="stat">
-            <div class="stat-value">0/12</div>
-            <div class="stat-label">干净样本误报</div>
+            <div class="stat-value">+3</div>
+            <div class="stat-label">修复评测假阴性后通过数（12 → 15，无回归）</div>
           </div>
         </div>
 
         <div class="actions">
-          <a class="btn btn-primary" href="cases/agent/index.html">查看主案例</a>
+          <a class="btn btn-primary" href="cases/harness/index.html">Coding Harness（主推）</a>
+          <a class="btn" href="cases/agent/index.html">对话修复 Agent</a>
           <a class="btn" href="https://github.com/Soleil-gzm/dialogue-repair-agent">GitHub</a>
         </div>
       </div>
@@ -79,7 +86,7 @@
     <section class="section">
       <div class="wrap">
         <div class="section-head">
-          <h2>一条问题主线</h2>
+          <h2>一条数据质量主线</h2>
           <span class="section-index">01 / 03</span>
         </div>
         <div class="lineage">
@@ -106,10 +113,28 @@
           <span class="section-index">02 / 03</span>
         </div>
         <div class="cards">
+          <a class="card" href="cases/harness/index.html">
+            <div class="card-top">
+              <h3>Bale Coding Agent Harness</h3>
+              <span class="card-tag live">主推 · golden-v1</span>
+            </div>
+            <dl>
+              <dt>问题</dt>
+              <dd>Agent 演示能跑通，但工具副作用不可控、长任务不可续、效果无法证明。</dd>
+              <dt>我的角色</dt>
+              <dd>独立设计并实现运行时、沙箱、服务化与评测体系。</dd>
+              <dt>关键手段</dt>
+              <dd>副作用分级 + 审批、turn 级恢复、Docker 沙箱、三层 oracle、防作弊、冻结 baseline。</dd>
+              <dt>证据</dt>
+              <dd>578 tests passed；20 题 hermetic 评测；修复评测假阴性 12/20 → 15/20，无回归。</dd>
+            </dl>
+            <span class="card-more">查看架构与评测 →</span>
+          </a>
+
           <a class="card" href="cases/agent/index.html">
             <div class="card-top">
               <h3>工具调用型对话修复 Agent</h3>
-              <span class="card-tag live">Agent 运行时</span>
+              <span class="card-tag live">对话数据 · 六臂消融</span>
             </div>
             <dl>
               <dt>问题</dt>
@@ -191,6 +216,10 @@
           <p>
             对于涉及公司业务的项目，我仅展示本人负责的架构与设计取舍，不公开业务数据、对话原文或客户信息。
           </p>
+          <p>
+            Coding Harness 的评测使用本地 <code>qwen3:8b</code>、<code>repeat=1</code>、20 题单次运行；
+            “假阴性修复”提升的是评测正确性，不代表模型能力变化。
+          </p>
         </div>
       </div>
     </section>
@@ -200,7 +229,8 @@
     <div class="wrap-wide">
       <span>© 2026 GUO Zimeng · 作品集内容依据实际项目事实整理</span>
       <div class="footer-links">
-        <a href="cases/agent/index.html">主案例</a>
+        <a href="cases/harness/index.html">Coding Harness</a>
+        <a href="cases/agent/index.html">对话修复 Agent</a>
         <a href="notes/asr-error-modeling.html">ASR 错误建模</a>
         <a href="notes/intent-clustering.html">意图聚类</a>
         <a href="https://github.com/Soleil-gzm/dialogue-repair-agent">GitHub</a>
