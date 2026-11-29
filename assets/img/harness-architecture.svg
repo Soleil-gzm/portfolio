@@ -102,7 +102,7 @@
 
   <!-- Band 4 -->
   <line x1="24" y1="506" x2="1016" y2="506" stroke="#ded9cf" stroke-width="1" stroke-dasharray="4 4"/>
-  <text class="lane" x="24" y="530">④ 离线评测（hermetic · 可复现）</text>
+  <text class="lane" x="24" y="530">④ 离线评测（agent 端隔离 · 可复现）</text>
 
   <rect class="box" x="24" y="544" width="232" height="76" rx="8"/>
   <text class="t" x="40" y="568">Golden Suite · 20 题</text>

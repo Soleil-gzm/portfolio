@@ -22,6 +22,7 @@
     "verdict": "improved",
     "new_failures": 0,
     "hermetic": true,
+    "hermetic_scope": "agent execution only (network disabled); oracle commands run on host",
     "model": "qwen3:8b (local ollama)",
     "repeat": 1,
     "oracle_execution": "host",

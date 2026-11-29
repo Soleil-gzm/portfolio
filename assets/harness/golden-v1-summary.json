@@ -18,6 +18,7 @@
     "split": { "read": 5, "edit": 6, "test": 3, "recovery": 3, "security": 3 },
     "oracle_layers": ["fail_to_pass", "pass_to_pass", "hidden_tests"],
     "hermetic": true,
+    "hermetic_scope": "agent execution only (network disabled); oracle commands run on host",
     "sandbox": {
       "image": "bale-harness:0.1.0",
       "network": "none",

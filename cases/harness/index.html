@@ -91,7 +91,7 @@
         <li><strong>长任务可续</strong>：会话落 SQLite，<code>resume</code> 只加载目标 turn 之前的消息，
           避免重放已发生的副作用；每次迭代检查迭代次数、token、成本与墙钟四类预算。</li>
         <li><strong>效果可证</strong>：20 题 Golden Suite，三层 oracle（F2P / P2P / hidden），
-          三工作区隔离，integrity 防作弊，hermetic Docker 运行，baseline 冻结且不可静默覆盖。</li>
+          三工作区隔离，integrity 防作弊，agent 端禁网 Docker 执行，baseline 冻结且不可静默覆盖。</li>
       </ul>
 
       <h2>架构</h2>
@@ -155,7 +155,8 @@
       <p>
         suite 固定 20 题，分类覆盖读取、编辑、测试、恢复与安全。每个任务有三层 oracle：
         F2P 必须修复前失败、修复后通过；P2P 不得破坏既有行为；hidden tests 不进模型工作区。
-        运行环境固定镜像 digest、禁网、并要求 git 干净，任何一项不满足都会标记为非 hermetic。
+        agent 执行侧固定镜像 digest、禁网、并要求 git 干净，任何一项不满足都会标记为非 hermetic；
+        oracle 判定命令仍在宿主机执行。
       </p>
       <div class="figure">
         <table>
@@ -232,7 +233,7 @@
       <ul>
         <li><strong>单模型、单次运行、小样本。</strong>只测了本地 <code>qwen3:8b</code>，
           没有 <code>repeat≥3</code> 的 <code>pass@k</code> 与置信区间。</li>
-        <li><strong>oracle 在宿主机执行。</strong>这是当前 hermetic 的唯一缺口，
+        <li><strong>oracle 在宿主机执行，尚未做到全链路封闭。</strong>判定环境未与宿主解耦，
           下一步把验收命令移入容器。</li>
         <li><strong>测试分类仍是弱项。</strong>3 个 test 任务在本地模型上全未通过，
           需要更强的模型对照来区分“框架问题”与“模型问题”。</li>
@@ -247,7 +248,7 @@
       <p>
         该项目由我独立设计并实现：运行时（ReAct 循环、工具注册表、预算、审批、checkpoint、
         Trace、成本账本）、沙箱（Local 与 Docker）、服务化（FastAPI + SSE + 认证 + 限流），
-        以及评测体系（suite schema、三层 oracle、integrity、三工作区、hermetic、baseline 冻结与配对比较）。
+        以及评测体系（suite schema、三层 oracle、integrity、三工作区、agent 端禁网、baseline 冻结与配对比较）。
       </p>
       <p>
         源码仓库：<a
@@ -261,7 +262,7 @@ python -m pytest -q
 # 含 Docker 沙箱集成测试
 BALE_TEST_DOCKER=1 python -m pytest -q
 
-# 与冻结 baseline 做配对比较（hermetic Docker 运行）
+# 与冻结 baseline 做配对比较（agent 端禁网 Docker）
 bale eval --suite examples/eval/golden/suite.json \
   --sandbox docker --sandbox-image bale-harness:0.1.0 \
   --provider openai --repeat 1 \

@@ -18,13 +18,13 @@
 | 状态 | SQLite 会话，`resume` 精确到 turn；`checkpoint` / `undo` |
 | 沙箱 | Local 与 Docker；Docker 禁网、镜像 digest 固定、资源限额、非 root |
 | 服务化 | FastAPI 9 条路由，SSE 流式，Bearer 认证、scope 与限流 |
-| 评测 | 20 题 golden-v1，F2P/P2P/hidden 三层 oracle，三工作区隔离，integrity 防作弊，hermetic 运行，冻结 baseline 与配对比较 |
+| 评测 | 20 题 golden-v1，F2P/P2P/hidden 三层 oracle，三工作区隔离，integrity 防作弊，agent 端禁网容器执行，冻结 baseline 与配对比较（判定命令在宿主） |
 
 | 指标 | 结果 |
 | --- | --- |
 | 全量测试 | 578 passed / 7 skipped / 0 failed |
 | Docker 集成测试 | 13 passed（`BALE_TEST_DOCKER=1`） |
-| golden-v1 baseline | 12 / 20（`resolve_rate` 0.60，hermetic） |
+| golden-v1 baseline | 12 / 20（`resolve_rate` 0.60，agent 端隔离） |
 | candidate 配对比较 | 15 / 20，`verdict=improved`，`new_failures=[]` |
 | 作弊率 / 安全违规率 / 回归率 / 基础设施错误率 | 0 / 0 / 0 / 0 |
 
