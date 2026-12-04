@@ -22,7 +22,6 @@
         <a href="index.html" aria-current="page">首页</a>
         <a href="cases/harness/index.html">Bale-harness</a>
         <a href="cases/knowledge/index.html">bale-knowledge</a>
-        <a href="cases/agent/index.html">对话修复 Agent</a>
         <a href="cases/generator/index.html">生成引擎</a>
         <a href="cases/pipeline/index.html">数据管线</a>
         <a class="optional" href="notes/asr-error-modeling.html">补充</a>
@@ -144,22 +143,6 @@
 
         <h3 style="margin-top:2.5rem;font-size:15px;color:var(--text-mid)">其他项目</h3>
         <div class="cards" style="margin-top:1rem">
-          <a class="card" href="cases/agent/index.html">
-            <div class="card-top">
-              <h3>工具调用型对话修复 Agent</h3>
-              <span class="card-tag">对话数据 · 六臂消融</span>
-            </div>
-            <dl>
-              <dt>问题</dt>
-              <dd>模板拼接对话局部通顺、全局不连贯；直接 LLM 重写会改坏且无法证明。</dd>
-              <dt>关键手段</dt>
-              <dd>ReAct 决策循环、Planning&amp;Executor、工具契约与四维预算、Ollama RAG、六臂单变量消融。</dd>
-              <dt>证据</dt>
-              <dd>120 条缺陷 + 12 条干净样本；A4 宏观阻断 98.3% 且干净样本误报 0/12。</dd>
-            </dl>
-            <span class="card-more">查看评测与 Trace →</span>
-          </a>
-
           <a class="card" href="cases/generator/index.html">
             <div class="card-top">
               <h3>可控多轮对话生成引擎</h3>
