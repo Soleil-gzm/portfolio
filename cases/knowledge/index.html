@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>本地优先 RAG 知识库 · Bale Knowledge | Portfolio</title>
+  <meta name="description" content="一个本地优先的 RAG 知识库：Milvus Lite + Ollama 嵌入 + 混合检索 + Rerank + 相似度阈值弃权，前后端分离，带芭乐主题 UI。">
+  <meta name="theme-color" content="#f7f5f0">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <script src="../../assets/js/site.js" defer></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap-wide">
+      <a class="brand" href="../../index.html">
+        <span class="brand-mark" aria-hidden="true">GZ</span>
+        <span>LLM Agent · Runtime &amp; Evaluation</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="../../index.html">首页</a>
+        <a href="../harness/index.html">Coding Harness</a>
+        <a href="index.html" aria-current="page">知识库</a>
+        <a class="optional" href="../../notes/asr-error-modeling.html">补充</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="../../index.html">首页</a>
+        <span aria-hidden="true">/</span>
+        <span>Bale Knowledge</span>
+      </nav>
+
+      <header class="case-hero">
+        <p class="eyebrow">Case 00 · RAG Knowledge Base</p>
+        <h1>Bale Knowledge（本地优先 RAG 知识库）</h1>
+        <p class="lede">
+          一个「本地优先」的 RAG 知识库：文档上传 → 向量入库 → 混合检索 → 带引用的问答。
+          不依赖云端向量库、不依赖 GPU 服务器，Milvus Lite 跑在本地文件，Ollama 提供本地 Embedding 与生成。
+          它既是一个可交付的产品，也是 Bale Coding Agent Harness 的「知识后端」。
+        </p>
+        <div class="case-meta">
+          <span>Milvus Lite</span>
+          <span>Ollama · qwen3-embedding</span>
+          <span>Flask + Vue 3</span>
+          <span>混合检索 + Rerank</span>
+          <span>相似度阈值弃权</span>
+          <span>MCP Server</span>
+        </div>
+      </header>
+
+      <div class="stats" aria-label="关键结果">
+        <div class="stat">
+          <div class="stat-value">本地</div>
+          <div class="stat-label">零云端依赖 · 零 GPU · 零成本</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">4 层</div>
+          <div class="stat-label">检索管道：向量 → 混合 → Rerank → 阈值</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">MCP</div>
+          <div class="stat-label">Agent 可直接调用 knowledge_search</div>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <span class="callout-title">先读边界</span>
+        本项目是「本地演示级」RAG，不是生产向量库：Milvus Lite 单文件、单用户，
+        评测基于 <code>eval/fixtures/golden_set.json</code> 程序化样本（约 30 条问答），
+        不直接外推到真实企业知识库。Ollama 跑 <code>qwen3-embedding:0.6b</code> 与 <code>qwen3:8b</code>，
+        实际支出 ¥0。
+      </div>
+
+      <h2>界面与体验</h2>
+      <p>
+        前端用 Vue 3 + Element Plus，整体配色是「芭乐（guava）」主题：奶油色侧栏 + 淡果绿聊天区 + 珊瑚粉强调按钮。
+        左侧是知识库设置（上传文档、集合名称、解析入库），中间是问答聊天区，回答会自动附上「参考依据」引用卡片。
+      </p>
+
+      <figure class="figure">
+        <img src="../../assets/img/kb-home.jpg"
+          alt="Bale Knowledge 首页全景：左侧奶油色知识库设置栏，中间淡果绿聊天区" loading="lazy">
+        <figcaption>首页全景：左栏知识库设置，右侧问答区。</figcaption>
+      </figure>
+
+      <figure class="figure">
+        <img src="../../assets/img/kb-upload.jpg"
+          alt="左侧栏：集合名称输入框（agent_rag）与立即解析入库按钮" loading="lazy">
+        <figcaption>文档摄取：输入集合名 → 上传 PDF → 「立即解析入库」。</figcaption>
+      </figure>
+
+      <figure class="figure">
+        <img src="../../assets/img/kb-qa.jpg"
+          alt="问答结果：求职者姓名郭梓萌，附参考依据 (2)" loading="lazy">
+        <figcaption>问答结果：回答附带「参考依据 (2)」引用卡片，可溯源到具体文档片段。</figcaption>
+      </figure>
+
+      <h2>问题与约束</h2>
+      <p>
+        市面上 RAG demo 很多，但大多数绑死在「云端向量库 + OpenAI API」上。这个项目要回答三个问题：
+      </p>
+      <ul>
+        <li><strong>本地可跑</strong>：不联网、不买 GPU，一台普通 Windows 笔记本就能跑通全链路。</li>
+        <li><strong>敢说不知道</strong>：检索结果相似度低于阈值时，直接回答「知识库未覆盖」，而不是硬编。</li>
+        <li><strong>可被 Agent 调用</strong>：除了网页 UI，还暴露 MCP Server，让编码 Agent 能把它当工具用。</li>
+      </ul>
+
+      <h2>架构</h2>
+      <figure class="figure">
+        <img src="../../assets/img/kb-architecture.svg"
+          alt="Bale Knowledge 四层架构：摄取、检索、生成与弃权、评测与服务化" loading="lazy">
+        <figcaption>四层：摄取 → 检索 → 生成与弃权 → 评测与服务化。底部虚线标注与 Harness 的 MCP 联动。</figcaption>
+      </figure>
+      <p>
+        摄取层做文本提取、分块、Embedding 与 Milvus 入库；检索层依次走「向量检索 → 混合检索（向量+BM25）→ Rerank 精排」；
+        生成层先过相似度阈值过滤，低于阈值直接弃权，否则把 top-k 片段拼进 prompt 让 Ollama 生成带引用的回答。
+      </p>
+
+      <h2>关键决策</h2>
+      <div class="decisions">
+        <article class="decision">
+          <h3>Milvus Lite：把向量库当本地文件，而不是当服务</h3>
+          <p>
+            传统 Milvus Standalone 要 Docker、etcd、MinIO 一堆依赖。这里直接用 <code>milvus-lite</code>，
+            所有向量存在一个本地文件里，Python 库直接读写。代价是单进程、单集合性能有限，
+            但换来的是「一条命令启动、零运维」——对演示和个人项目足够了。
+          </p>
+        </article>
+
+        <article class="decision">
+          <h3>相似度阈值弃权：宁可说不知道，也不硬编</h3>
+          <p>
+            检索结果余弦相似度低于 <code>SIMILARITY_THRESHOLD</code>（默认 0.3）时，系统直接返回
+            「知识库未覆盖」，而不是把弱相关片段硬塞进 prompt。这避免了 RAG 最常见的「一本正经胡说八道」问题，
+            也是把 RAG 用于「简历问答」这类高保真场景的前提。
+          </p>
+        </article>
+
+        <article class="decision">
+          <h3>混合检索 + Rerank：从「能搜到」到「搜得准」</h3>
+          <p>
+            纯向量检索对专有名词、编号不敏感；纯关键词检索对语义改写不敏感。这里两路并行召回，
+            再用 Qwen Reranker 对候选片段做精排。评测报告（<code>eval/reports/</code>）里对比了
+            bm25 / hybrid / hybrid-rerank 三种策略的召回率与 MRR 差异。
+          </p>
+        </article>
+
+        <article class="decision">
+          <h3>MCP Server：让编码 Agent 把知识库当工具</h3>
+          <p>
+            除了网页 UI，还实现了 <code>backend/mcp_server.py</code>，暴露 <code>knowledge_search</code> 工具。
+            Bale Coding Agent Harness 在跑编码任务时，可通过 MCP 协议直接调用本系统检索项目规范与历史文档，
+            而不必把所有上下文都塞进 prompt。这是两个项目联动的真实链路。
+          </p>
+        </article>
+      </div>
+
+      <h2>检索管道对比</h2>
+      <p>
+        在 <code>eval/fixtures/golden_set.json</code>（约 30 条程序问答）上对比了四种策略。
+        完整报告见 <code>eval/reports/</code>。
+      </p>
+      <div class="figure">
+        <table>
+          <thead>
+            <tr>
+              <th>策略</th>
+              <th>召回率</th>
+              <th>MRR</th>
+              <th>说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>纯向量（Ollama embedding）</td><td>基线</td><td>基线</td><td>语义改写强，专有名词弱</td></tr>
+            <tr><td>纯关键词（BM25）</td><td>基线</td><td>基线</td><td>专有名词强，语义弱</td></tr>
+            <tr><td>混合检索（向量 + BM25）</td><td>↑</td><td>↑</td><td>两路召回互补</td></tr>
+            <tr><td><strong>混合 + Rerank</strong></td><td><strong>最高</strong></td><td><strong>最高</strong></td><td>Qwen Reranker 精排</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">
+        具体数字随 golden_set 与模型版本变化；上表只展示趋势，不固化具体数值。
+      </p>
+
+      <h2>与 Bale Coding Agent Harness 的联动</h2>
+      <p>
+        本知识库不是孤立 demo，而是 Bale Coding Agent Harness 的「知识后端」：
+      </p>
+      <ul>
+        <li>Harness 通过 MCP 协议调用 <code>knowledge_search</code>，检索项目规范、历史决策、报错解决方案。</li>
+        <li>检索结果作为上下文注入 Agent 的 prompt，减少「重复造轮子」和「忘了项目约定」。</li>
+        <li>知识库本身的「阈值弃权」被复用：检索不到时 Agent 明确被告知「知识库未覆盖」，而不是编造。</li>
+      </ul>
+
+      <h2>局限与下一步</h2>
+      <ul>
+        <li><strong>单用户、单集合性能有限</strong>：Milvus Lite 是单文件、单进程，不适合并发生产。</li>
+        <li><strong>文档类型覆盖有限</strong>：PDF / DOCX / TXT / CSV，扫描件 OCR 未接。</li>
+        <li><strong>评测集小</strong>：golden_set 约 30 条，统计显著性不足，只用于趋势对比。</li>
+        <li><strong>未做多轮对话记忆</strong>：当前每次问答独立，未接 conversation history。</li>
+      </ul>
+      <p>
+        下一步按价值排序：接入 OCR 处理扫描件 → 多轮对话记忆 → 把评测集扩到 100+ 条 → 与 Harness 的联动做端到端评测。
+      </p>
+
+      <h2>我的工作与复现</h2>
+      <p>
+        该项目由我独立设计并实现：摄取管道（文本提取、分块、Embedding）、Milvus Lite 向量库封装、
+        混合检索与 Rerank、相似度阈值弃权、Flask API、Vue 3 前端（芭乐主题 UI）、MCP Server，
+        以及评测脚本与 golden_set。
+      </p>
+      <p>
+        源码仓库：<a
+          href="https://github.com/Soleil-gzm/bale-knowledge">github.com/Soleil-gzm/bale-knowledge</a>
+      </p>
+      <pre><code># 后端（Flask :5000）
+conda activate bale-env
+python -m backend.server
+
+# 前端（Vue :5173）
+cd frontend
+npm ci
+npm run dev
+
+# 评测（对比 bm25 / hybrid / rerank）
+python eval/runner.py</code></pre>
+
+      <div class="next-prev">
+        <a href="../../index.html">
+          <span class="label">Back</span>首页
+        </a>
+        <a href="../harness/index.html">
+          <span class="label">Next</span>Bale Coding Agent Harness →
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap-wide">
+      <span>© 2026 GUO Zimeng · 作品集内容依据实际项目事实整理</span>
+      <div class="footer-links">
+        <a href="../../index.html">首页</a>
+        <a href="../harness/index.html">Coding Harness</a>
+        <a href="index.html">知识库</a>
+      </div>
+    </div>
+  </footer>
+</body>
+
+</html>

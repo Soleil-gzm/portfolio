@@ -21,9 +21,7 @@
       <nav class="site-nav" aria-label="主导航">
         <a href="index.html" aria-current="page">首页</a>
         <a href="cases/harness/index.html">Coding Harness</a>
-        <a href="cases/agent/index.html">对话修复 Agent</a>
-        <a href="cases/generator/index.html">生成引擎</a>
-        <a href="cases/pipeline/index.html">数据管线</a>
+        <a href="cases/knowledge/index.html">知识库</a>
         <a class="optional" href="notes/asr-error-modeling.html">补充</a>
       </nav>
     </div>
@@ -32,53 +30,44 @@
   <main id="main">
     <section class="hero">
       <div class="wrap">
-        <p class="eyebrow">LLM Agent · Runtime &amp; Evaluation</p>
-        <h1>LLM Agent 工程</h1>
-        <p class="hero-subtitle">Coding Harness · 工具契约 · 服务化与可复现评测</p>
+        <p class="eyebrow">Bale 生态 · Runtime &amp; Knowledge</p>
+        <h1>LLM Agent 工程：从运行时到知识后端</h1>
+        <p class="hero-subtitle">Coding Harness · 本地 RAG 知识库 · MCP 联动</p>
         <div class="lede">
           <p>
-            我关注的不只是让 Agent 跑通一次，而是让它可被交付：工具副作用可控、任务中断可恢复、
-            效果能被评测证明。为此我独立实现了一个本地优先的 <strong>Coding Agent Harness</strong>
-            （运行时、沙箱、服务化与评测体系）；另一条主线，是用工具调用型 Agent 提升对话训练数据的质量。
+            我做的不是单个 demo，而是一套可联动的 LLM Agent 基础设施：
+            <strong>Bale Coding Agent Harness</strong> 负责让 Agent 可停、可续、可审计、可评测；
+            <strong>Bale Knowledge</strong> 是本地优先的 RAG 知识库，负责给 Agent 提供可溯源的上下文。
           </p>
           <p>
-            在数据生产阶段，我负责可控多轮对话生成引擎的架构设计与主要实现，
-            根据条件组合和模块路径生成合成训练数据，解决人工编写难以覆盖复杂场景组合的问题。
+            两个项目通过 <strong>MCP 协议</strong>真实联动：Harness 跑编码任务时，通过 <code>knowledge_search</code>
+            工具检索知识库，把项目规范与历史文档作为上下文注入 prompt，而不是把所有东西塞进 prompt 或硬编。
           </p>
           <p>
-            在数据清洗与增强阶段，我负责流水线的重构与主要实现。当时的目标是解决合成数据
-            过于规整、缺乏真实电话对话特征的问题，补充结巴、重复以及口音导致的转写差异等变化，
-            提升训练数据的多样性，为模型训练提供更接近真实场景的样本。
-          </p>
-          <p>
-            我在前两个项目中发现，规则流程能够处理结构和实体问题，却难以覆盖模块切换处的
-            答非所问与衔接生硬；全量调用 LLM 改写又会增加成本，并引入内容保真风险。
-            因此，我把它做成一个带工具契约的<strong>对话修复 Agent</strong>：模型在 ReAct 循环里只选择工具，
-            参数由运行时注入；默认逐轮检查，长对话可切到 Planning&amp;Executor 先选候选轮再精查。
-            该 Agent 的运行时提供四维预算、Trace、checkpoint 与 cassette 回放，并已通过 FastAPI 与
-            Docker Compose 服务化；评测用六臂单变量消融，证明每个设计选择的净收益。
+            我关注的不只是让 Agent 跑通一次，而是让它<strong>可被交付</strong>：工具副作用可控、长任务可恢复、
+            效果能被评测证明、检索不到时敢说不知道。
           </p>
         </div>
 
         <div class="stats" aria-label="关键结果">
           <div class="stat">
             <div class="stat-value">578</div>
-            <div class="stat-label">Coding Harness 全量测试通过（7 skipped）</div>
+            <div class="stat-label">Harness 全量测试通过（7 skipped）</div>
           </div>
           <div class="stat">
             <div class="stat-value">20</div>
             <div class="stat-label">golden-v1 任务（三层 oracle · agent 端禁网）</div>
           </div>
           <div class="stat">
-            <div class="stat-value">+3</div>
-            <div class="stat-label">修复评测假阴性后通过数（12 → 15，无回归）</div>
+            <div class="stat-value">本地</div>
+            <div class="stat-label">Knowledge 零云端依赖 · Milvus Lite · Ollama</div>
           </div>
         </div>
 
         <div class="actions">
           <a class="btn btn-primary" href="cases/harness/index.html">Coding Harness（主推）</a>
-          <a class="btn" href="cases/agent/index.html">对话修复 Agent</a>
-          <a class="btn" href="https://github.com/Soleil-gzm/dialogue-repair-agent">GitHub</a>
+          <a class="btn" href="cases/knowledge/index.html">知识库</a>
+          <a class="btn" href="https://github.com/Soleil-gzm/Bale_Coding_Agent_Harness">GitHub</a>
         </div>
       </div>
     </section>
@@ -86,21 +75,21 @@
     <section class="section">
       <div class="wrap">
         <div class="section-head">
-          <h2>一条数据质量主线</h2>
+          <h2>Bale 生态：Agent 能跑，还要有知识可用</h2>
           <span class="section-index">01 / 03</span>
         </div>
         <div class="lineage">
           <article class="lineage-step">
-            <h3>可控生成</h3>
-            <p>针对人工编写对话效率低、难以随业务需求变化快速切换场景的问题，用概率矩阵、条件解析和特殊场景模块处理策略生成可控样本。</p>
+            <h3>运行时底座</h3>
+            <p>Bale Coding Agent Harness：工具按副作用分级、长任务可恢复、效果可评测。让 Agent 不是一次演示，而是可交付的工程。</p>
           </article>
           <article class="lineage-step">
-            <h3>清洗与增强</h3>
-            <p>针对生成的数据有语义重复、分布不均、缺真实噪声的问题，采用可插拔流水线做结构治理和鲁棒性增强。</p>
+            <h3>知识后端</h3>
+            <p>Bale Knowledge：本地优先的 RAG 知识库，Milvus Lite + Ollama + 混合检索 + Rerank + 阈值弃权。给 Agent 提供可溯源的上下文。</p>
           </article>
           <article class="lineage-step">
-            <h3>Agent 质量闭环</h3>
-            <p>规则可以控制单一场景的对话合成，但是跨轮语义和模块间跳转衔接的对话依旧会存在语义不连贯的问题。用受约束的工具循环检测、改写处理，并保证内容符合逻辑。</p>
+            <h3>MCP 联动</h3>
+            <p>两个项目通过 MCP 协议真实联动：Agent 写代码时自动检索知识库，检索不到时明确弃权，而不是硬编。</p>
           </article>
         </div>
       </div>
@@ -131,20 +120,39 @@
             <span class="card-more">查看架构与评测 →</span>
           </a>
 
+          <a class="card" href="cases/knowledge/index.html">
+            <div class="card-top">
+              <h3>Bale Knowledge（本地 RAG 知识库）</h3>
+              <span class="card-tag live">主推 · MCP 联动</span>
+            </div>
+            <dl>
+              <dt>问题</dt>
+              <dd>RAG demo 绑死云端向量库 + OpenAI；检索不到时硬编，不敢说不知道。</dd>
+              <dt>我的角色</dt>
+              <dd>独立设计并实现摄取、检索、生成、弃权与前后端。</dd>
+              <dt>关键手段</dt>
+              <dd>Milvus Lite 本地文件、Ollama Embedding、混合检索 + Rerank、相似度阈值弃权、MCP Server。</dd>
+              <dt>证据</dt>
+              <dd>零云端依赖 · 零 GPU · 零成本；带引用卡片的可溯源问答；与 Harness 的 MCP 真实联动。</dd>
+            </dl>
+            <span class="card-more">查看架构与界面 →</span>
+          </a>
+        </div>
+
+        <h3 style="margin-top:2.5rem;font-size:15px;color:var(--text-mid)">其他项目</h3>
+        <div class="cards" style="margin-top:1rem">
           <a class="card" href="cases/agent/index.html">
             <div class="card-top">
               <h3>工具调用型对话修复 Agent</h3>
-              <span class="card-tag live">对话数据 · 六臂消融</span>
+              <span class="card-tag">对话数据 · 六臂消融</span>
             </div>
             <dl>
               <dt>问题</dt>
               <dd>模板拼接对话局部通顺、全局不连贯；直接 LLM 重写会改坏且无法证明。</dd>
-              <dt>我的角色</dt>
-              <dd>独立设计并实现运行时、执行模式、检索增强、服务化与评测。</dd>
               <dt>关键手段</dt>
-              <dd>ReAct 决策循环、Planning&amp;Executor、工具契约与四维预算、Trace / checkpoint / cassette 回放、FastAPI + Docker Compose、Ollama RAG、六臂单变量消融。</dd>
+              <dd>ReAct 决策循环、Planning&amp;Executor、工具契约与四维预算、Ollama RAG、六臂单变量消融。</dd>
               <dt>证据</dt>
-              <dd>120 条缺陷 + 12 条干净样本；A4 宏观阻断 98.3% 且干净样本误报 0/12；577 tests passed。</dd>
+              <dd>120 条缺陷 + 12 条干净样本；A4 宏观阻断 98.3% 且干净样本误报 0/12。</dd>
             </dl>
             <span class="card-more">查看评测与 Trace →</span>
           </a>
@@ -157,8 +165,6 @@
             <dl>
               <dt>问题</dt>
               <dd>纯 LLM 生成不可控、不可复现，条件组合难以覆盖和审计。</dd>
-              <dt>我的角色</dt>
-              <dd>团队给出初始方向，负责架构设计与主要实现。</dd>
               <dt>关键手段</dt>
               <dd>概率矩阵、条件解析、4 种特殊场景模块处理策略、缓存指纹、分片续跑。</dd>
               <dt>证据</dt>
@@ -175,8 +181,6 @@
             <dl>
               <dt>问题</dt>
               <dd>语义重复、人工数据无噪声、样本分布不均、ASR 错误难以模拟。</dd>
-              <dt>我的角色</dt>
-              <dd>团队给出初始方向，负责流水线设计与主要实现。</dd>
               <dt>关键手段</dt>
               <dd>5 步流水线、8 类增强器、ASR 噪声双通道匹配、断点续跑。</dd>
               <dt>证据</dt>
@@ -195,30 +199,31 @@
           <span class="section-index">03 / 03</span>
         </div>
         <div class="evidence">
-          <div><b>120 + 12</b>6 类缺陷 × 20，加 12 条干净样本</div>
-          <div><b>6 arms</b>A2 / A3 / A3L / A3R / A4 / A4R</div>
-          <div><b>4 tools · 2 modes</b>工具契约 + ReAct / Planning&amp;Executor</div>
-          <div><b>¥1.06*</b>A4 跑完 132 条的参考成本（本地实际 ¥0）</div>
+          <div><b>578 tests</b>Harness 全量测试（7 Docker 集成默认跳过）</div>
+          <div><b>20 tasks</b>golden-v1 三层 oracle · agent 端禁网</div>
+          <div><b>本地</b>Knowledge 零云端 · Milvus Lite · Ollama</div>
+          <div><b>MCP</b>两个项目真实联动 · knowledge_search 工具</div>
         </div>
 
         <div class="callout warn">
           <span class="callout-title">项目说明</span>
           <p>
-            Agent 项目由我独立设计并持续完善，当前已完成<strong>ReAct 决策循环、Planning&amp;Executor、
-            工具契约与预算护栏、FastAPI + Docker 服务化、Ollama 检索增强</strong>，以及六臂单变量消融。
-            改写必须通过保真与连贯性复检，未通过则回退原文，修复率仍偏低。
+            <strong>Bale Coding Agent Harness</strong> 由我独立设计并实现：运行时、沙箱、服务化与评测体系。
+            评测基于本地 <code>qwen3:8b</code>、<code>repeat=1</code>、20 题单次运行；
+            「假阴性修复」提升的是评测正确性，不代表模型能力变化。
           </p>
           <p>
-            评测基于我构建的<strong>程序化缺陷样本</strong>，结果用于比较不同策略，不直接外推到真实生产场景。
-            本轮在本地 Ollama <code>qwen3:8b</code> 上运行，实际支出 ¥0；带 * 的金额是按 DeepSeek
-            <code>deepseek-flash</code> 高峰价折算的参考成本。
+            <strong>Bale Knowledge</strong> 是本地优先的 RAG 演示：Milvus Lite 单文件、单用户，
+            评测基于 <code>eval/fixtures/golden_set.json</code>（约 30 条程序问答），只用于策略趋势对比，
+            不直接外推到真实企业知识库。本地 <code>qwen3:8b</code> 与 <code>qwen3-embedding:0.6b</code>，实际支出 ¥0。
           </p>
           <p>
-            对于涉及公司业务的项目，我仅展示本人负责的架构与设计取舍，不公开业务数据、对话原文或客户信息。
+            两个项目的 MCP 联动是真实链路，但<strong>尚未做端到端评测</strong>（即「有/无知识库时 Agent 任务成功率差异」），
+            因此不宣称联动带来指标提升。
           </p>
           <p>
-            Coding Harness 的评测使用本地 <code>qwen3:8b</code>、<code>repeat=1</code>、20 题单次运行；
-            “假阴性修复”提升的是评测正确性，不代表模型能力变化。
+            对于涉及公司业务的项目（对话生成引擎、清洗流水线），我仅展示本人负责的架构与设计取舍，
+            不公开业务数据、对话原文或客户信息。
           </p>
         </div>
       </div>
@@ -230,10 +235,10 @@
       <span>© 2026 GUO Zimeng · 作品集内容依据实际项目事实整理</span>
       <div class="footer-links">
         <a href="cases/harness/index.html">Coding Harness</a>
-        <a href="cases/agent/index.html">对话修复 Agent</a>
+        <a href="cases/knowledge/index.html">知识库</a>
         <a href="notes/asr-error-modeling.html">ASR 错误建模</a>
         <a href="notes/intent-clustering.html">意图聚类</a>
-        <a href="https://github.com/Soleil-gzm/dialogue-repair-agent">GitHub</a>
+        <a href="https://github.com/Soleil-gzm/Bale_Coding_Agent_Harness">GitHub</a>
       </div>
     </div>
   </footer>
