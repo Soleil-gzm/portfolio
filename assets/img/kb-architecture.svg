@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 620" role="img"
-  aria-label="Bale Knowledge 架构：文档摄取、向量检索、生成问答、评测四层">
+  aria-label="Bale Knowledge 架构：生产链路为文档摄取、单路向量检索、阈值过滤与三个消费端；RRF、Rerank 与查询改写在评测侧以虚线标注为 eval-only">
   <defs>
     <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0,0 L10,5 L0,10 z" fill="#8a9347"/>
@@ -12,107 +12,124 @@
       .box { fill: #ffffff; stroke: #eae7b4; stroke-width: 1; }
       .accent { fill: #fdd7d0; stroke: #f19e96; stroke-width: 1.2; }
       .green { fill: #f2f4e6; stroke: #b2ba69; stroke-width: 1.2; }
+      .evalbox { fill: #fafbf3; stroke: #b2ba69; stroke-width: 1.2; stroke-dasharray: 5 4; }
       .ln { stroke: #8a9347; stroke-width: 1.2; fill: none; }
+      .evalln { stroke: #b2ba69; stroke-width: 1.2; stroke-dasharray: 5 4; fill: none; }
     </style>
   </defs>
 
   <!-- Band 1: 摄取 -->
   <text class="lane" x="24" y="34">① 文档摄取（Ingestion）</text>
 
-  <rect class="box" x="24" y="50" width="150" height="64" rx="8"/>
+  <rect class="box" x="24" y="50" width="170" height="64" rx="8"/>
   <text class="t" x="40" y="76">文档上传</text>
-  <text class="s" x="40" y="94">PDF / DOCX / TXT / CSV</text>
+  <text class="s" x="40" y="94">TXT / MD / PDF / CSV</text>
+  <text class="s" x="40" y="107">DOCX / XLSX</text>
 
-  <rect class="box" x="196" y="50" width="160" height="64" rx="8"/>
-  <text class="t" x="212" y="76">文本提取与分块</text>
-  <text class="s" x="212" y="94">pypdf / python-docx</text>
+  <rect class="box" x="216" y="50" width="190" height="64" rx="8"/>
+  <text class="t" x="232" y="76">Loader / Splitter</text>
+  <text class="s" x="232" y="94">LangChain 递归切分</text>
+  <text class="s" x="232" y="107">块级定位元数据</text>
 
-  <rect class="accent" x="378" y="50" width="170" height="64" rx="8"/>
-  <text class="t" x="394" y="76">Ollama Embedding</text>
-  <text class="s" x="394" y="94">qwen3-embedding · 向量</text>
+  <rect class="accent" x="428" y="50" width="190" height="64" rx="8"/>
+  <text class="t" x="444" y="76">本地 Ollama Embedding</text>
+  <text class="s" x="444" y="94">qwen3-embedding:0.6b</text>
+  <text class="s" x="444" y="107">1024 维 · 无外网</text>
 
-  <rect class="green" x="570" y="50" width="200" height="64" rx="8"/>
-  <text class="t" x="586" y="76">Milvus Lite 向量库</text>
-  <text class="s" x="586" y="94">本地文件模式 · 无需 Docker</text>
+  <rect class="green" x="640" y="50" width="200" height="64" rx="8"/>
+  <text class="t" x="656" y="76">Milvus Lite</text>
+  <text class="s" x="656" y="94">COSINE + HNSW</text>
+  <text class="s" x="656" y="107">本地文件 · 无需 Docker</text>
 
-  <line class="ln" x1="174" y1="82" x2="190" y2="82" marker-end="url(#ar)"/>
-  <line class="ln" x1="356" y1="82" x2="372" y2="82" marker-end="url(#ar)"/>
-  <line class="ln" x1="548" y1="82" x2="564" y2="82" marker-end="url(#ar)"/>
+  <line class="ln" x1="194" y1="82" x2="210" y2="82" marker-end="url(#ar)"/>
+  <line class="ln" x1="406" y1="82" x2="422" y2="82" marker-end="url(#ar)"/>
+  <line class="ln" x1="618" y1="82" x2="634" y2="82" marker-end="url(#ar)"/>
 
-  <!-- Band 2: 检索 -->
-  <text class="lane" x="24" y="156">② 检索（Retrieval）</text>
+  <!-- Band 2: 生产检索 -->
+  <text class="lane" x="24" y="156">② 生产检索（Retrieval · create_services）</text>
 
-  <rect class="box" x="24" y="172" width="180" height="64" rx="8"/>
+  <rect class="box" x="24" y="172" width="170" height="64" rx="8"/>
   <text class="t" x="40" y="198">用户查询</text>
   <text class="s" x="40" y="216">query embedding</text>
 
-  <rect class="green" x="226" y="172" width="180" height="64" rx="8"/>
-  <text class="t" x="242" y="198">向量检索</text>
-  <text class="s" x="242" y="216">余弦相似度 · top-k</text>
+  <rect class="green" x="216" y="172" width="190" height="64" rx="8"/>
+  <text class="t" x="232" y="198">向量检索</text>
+  <text class="s" x="232" y="216">COSINE · top-k 候选</text>
 
-  <rect class="green" x="428" y="172" width="180" height="64" rx="8"/>
-  <text class="t" x="444" y="198">混合检索</text>
-  <text class="s" x="444" y="216">向量 + 关键词 BM25</text>
+  <rect class="accent" x="428" y="172" width="190" height="64" rx="8"/>
+  <text class="t" x="444" y="198">相似度阈值 0.50</text>
+  <text class="s" x="444" y="216">SIMILARITY_THRESHOLD</text>
 
-  <rect class="accent" x="630" y="172" width="180" height="64" rx="8"/>
-  <text class="t" x="646" y="198">Rerank 精排</text>
-  <text class="s" x="646" y="216">Qwen Reranker</text>
+  <rect class="green" x="640" y="172" width="200" height="64" rx="8"/>
+  <text class="t" x="656" y="198">SearchHit[]</text>
+  <text class="s" x="656" y="216">source#chunk_id · score</text>
 
-  <line class="ln" x1="204" y1="204" x2="220" y2="204" marker-end="url(#ar)"/>
+  <line class="ln" x1="194" y1="204" x2="210" y2="204" marker-end="url(#ar)"/>
   <line class="ln" x1="406" y1="204" x2="422" y2="204" marker-end="url(#ar)"/>
-  <line class="ln" x1="608" y1="204" x2="624" y2="204" marker-end="url(#ar)"/>
+  <line class="ln" x1="618" y1="204" x2="634" y2="204" marker-end="url(#ar)"/>
 
-  <!-- Band 3: 生成与弃权 -->
-  <text class="lane" x="24" y="282">③ 生成与弃权（Generation &amp; Abstention）</text>
+  <!-- Band 3: 消费端与生成 -->
+  <text class="lane" x="24" y="278">③ 消费端与生成（Tooling）</text>
 
-  <line class="ln" x1="720" y1="236" x2="720" y2="298" marker-end="url(#ar)"/>
+  <line class="ln" x1="740" y1="236" x2="740" y2="294"/>
+  <line class="ln" x1="134" y1="294" x2="740" y2="294"/>
+  <line class="ln" x1="134" y1="294" x2="134" y2="310" marker-end="url(#ar)"/>
+  <line class="ln" x1="376" y1="294" x2="376" y2="310" marker-end="url(#ar)"/>
+  <line class="ln" x1="618" y1="294" x2="618" y2="310" marker-end="url(#ar)"/>
 
-  <rect class="green" x="24" y="300" width="220" height="64" rx="8"/>
-  <text class="t" x="40" y="326">相似度阈值过滤</text>
-  <text class="s" x="40" y="344">SIMILARITY_THRESHOLD</text>
+  <rect class="box" x="24" y="310" width="220" height="64" rx="8"/>
+  <text class="t" x="40" y="336">Web Chat UI</text>
+  <text class="s" x="40" y="354">Flask /api/vector/query</text>
+  <text class="s" x="40" y="367">检索 → 生成 → 带引用回答</text>
 
-  <rect class="box" x="266" y="300" width="220" height="64" rx="8"/>
-  <text class="t" x="282" y="326">上下文拼装</text>
-  <text class="s" x="282" y="344">top-k 片段 + 引用来源</text>
+  <rect class="green" x="266" y="310" width="220" height="64" rx="8"/>
+  <text class="t" x="282" y="336">harness 内置工具</text>
+  <text class="s" x="282" y="354">HTTP 路径 · 只取证据</text>
+  <text class="s" x="282" y="367">不生成答案</text>
 
-  <rect class="accent" x="508" y="300" width="200" height="64" rx="8"/>
-  <text class="t" x="524" y="326">Ollama 生成</text>
-  <text class="s" x="524" y="344">qwen3:8b · 带引用</text>
+  <rect class="accent" x="508" y="310" width="220" height="64" rx="8"/>
+  <text class="t" x="524" y="336">MCP server</text>
+  <text class="s" x="524" y="354">search_knowledge · 只读</text>
+  <text class="s" x="524" y="367">只取证据 · 不开放写入</text>
 
-  <rect class="box" x="730" y="300" width="286" height="64" rx="8"/>
-  <text class="t" x="746" y="326">弃权策略</text>
-  <text class="s" x="746" y="344">低于阈值 → "知识库未覆盖"</text>
+  <rect class="box" x="750" y="310" width="266" height="64" rx="8"/>
+  <text class="t" x="766" y="336">OpenAI-compatible Generator</text>
+  <text class="s" x="766" y="354">仅 Web 路径调用</text>
+  <text class="s" x="766" y="367">当前指向本地 Ollama qwen3:8b</text>
 
-  <line class="ln" x1="244" y1="332" x2="260" y2="332" marker-end="url(#ar)"/>
-  <line class="ln" x1="486" y1="332" x2="502" y2="332" marker-end="url(#ar)"/>
-  <line class="ln" x1="708" y1="332" x2="724" y2="332" marker-end="url(#ar)"/>
+  <path class="ln" d="M134 374 L134 392 L883 392 L883 374" marker-end="url(#ar)"/>
+  <text class="s" x="470" y="387">仅 Web 路径调用生成端点</text>
 
-  <!-- Band 4: 评测与服务 -->
+  <!-- Band 4: 评测侧 -->
   <line x1="24" y1="404" x2="1016" y2="404" stroke="#eae7b4" stroke-width="1" stroke-dasharray="4 4"/>
-  <text class="lane" x="24" y="428">④ 评测与服务化</text>
+  <text class="lane" x="24" y="428">④ 评测侧策略（eval-only · 未接生产组合根）</text>
 
-  <rect class="box" x="24" y="442" width="230" height="64" rx="8"/>
-  <text class="t" x="40" y="468">Golden Set 评测</text>
-  <text class="s" x="40" y="486">检索召回率 / MRR / NDCG</text>
+  <rect class="evalbox" x="24" y="442" width="230" height="64" rx="8"/>
+  <text class="t" x="40" y="468">Golden Set</text>
+  <text class="s" x="40" y="486">49 块语料 · 42 条问题</text>
+  <text class="s" x="40" y="499">可回答 34 / 超纲 8</text>
 
-  <rect class="box" x="276" y="442" width="230" height="64" rx="8"/>
-  <text class="t" x="292" y="468">策略对比报告</text>
-  <text class="s" x="292" y="486">bm25 vs hybrid vs rerank</text>
+  <rect class="evalbox" x="276" y="442" width="230" height="64" rx="8"/>
+  <text class="t" x="292" y="468">策略对比</text>
+  <text class="s" x="292" y="486">BM25 · RRF · Rerank</text>
+  <text class="s" x="292" y="499">查询改写 · doc2query</text>
 
-  <rect class="green" x="528" y="442" width="230" height="64" rx="8"/>
-  <text class="t" x="544" y="468">Flask API</text>
-  <text class="s" x="544" y="486">upload / query / search</text>
+  <rect class="evalbox" x="528" y="442" width="230" height="64" rx="8"/>
+  <text class="t" x="544" y="468">判定</text>
+  <text class="s" x="544" y="486">Recall · MRR · nDCG</text>
+  <text class="s" x="544" y="499">拒答准确率</text>
 
-  <rect class="green" x="780" y="442" width="236" height="64" rx="8"/>
-  <text class="t" x="796" y="468">Vue 3 + Element Plus</text>
-  <text class="s" x="796" y="486">芭乐主题 · 前后端分离</text>
+  <rect class="evalbox" x="780" y="442" width="236" height="64" rx="8"/>
+  <text class="t" x="796" y="468">处置</text>
+  <text class="s" x="796" y="486">未过拒答判据 → 不上生产</text>
+  <text class="s" x="796" y="499">doc2query 为候选</text>
 
-  <line class="ln" x1="254" y1="474" x2="270" y2="474" marker-end="url(#ar)"/>
-  <line class="ln" x1="506" y1="474" x2="522" y2="474" marker-end="url(#ar)"/>
-  <line class="ln" x1="758" y1="474" x2="774" y2="474" marker-end="url(#ar)"/>
+  <line class="evalln" x1="254" y1="474" x2="270" y2="474" marker-end="url(#ar)"/>
+  <line class="evalln" x1="506" y1="474" x2="522" y2="474" marker-end="url(#ar)"/>
+  <line class="evalln" x1="758" y1="474" x2="774" y2="474" marker-end="url(#ar)"/>
 
   <!-- 联动标注 -->
   <rect class="accent" x="24" y="536" width="992" height="56" rx="8"/>
-  <text class="t" x="40" y="562">联动：Bale Coding Agent Harness 通过 MCP 调用本系统的 knowledge_search 工具</text>
-  <text class="s" x="40" y="580">编码 Agent 在写代码 / 跑测试时，自动检索知识库获取项目规范与文档上下文</text>
+  <text class="t" x="40" y="562">联动：Harness 通过 MCP 调用 search_knowledge；工具只返回证据，不生成答案</text>
+  <text class="s" x="40" y="580">检索不到时返回 No matches ...，由 Agent 侧决定如何表达不确定性</text>
 </svg>
