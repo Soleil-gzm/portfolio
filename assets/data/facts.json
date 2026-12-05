@@ -34,6 +34,41 @@
       "../mult_agent/mult_agent/example/Bale_Coding_Agent_Harness/docs/evaluation/README.md"
     ]
   },
+  "knowledge": {
+    "display_name": "Bale Knowledge（Agent-native 检索知识库）",
+    "visibility": "public",
+    "repo": "https://github.com/Soleil-gzm/bale-knowledge",
+    "stage": "Agent tool + deterministic eval（本地演示级）",
+    "mcp_tool": "search_knowledge",
+    "consumers": 3,
+    "production_retrieval": "single dense vector (COSINE + HNSW) + similarity threshold 0.50",
+    "eval_only": ["BM25", "RRF hybrid", "Qwen3-Reranker", "query rewrite"],
+    "corpus_chunks": 49,
+    "golden_cases": 42,
+    "answerable_cases": 34,
+    "unanswerable_cases": 8,
+    "recall_at_5": 0.882,
+    "mrr_at_5": 0.809,
+    "abstain_accuracy": 0.952,
+    "abstain_baseline": 0.810,
+    "tests_passed": 243,
+    "tests_skipped": 1,
+    "commits": 109,
+    "embedding_model": "qwen3-embedding:0.6b (local ollama)",
+    "generation": "OpenAI-compatible endpoint (current: local ollama qwen3:8b)",
+    "env": "bale-env",
+    "verify": "conda run -n bale-env python -m pytest -q；本地 backend/.env 会污染默认配置测试，需清空 LLM_API_KEY / LLM_BASE_URL / LLM_MODEL 后复跑",
+    "sources": [
+      "../mult_agent/mult_agent/example/bale-knowledge/README.md",
+      "../mult_agent/mult_agent/example/bale-knowledge/docs/architecture.md",
+      "../mult_agent/mult_agent/example/bale-knowledge/backend/mcp_server.py",
+      "../mult_agent/mult_agent/example/bale-knowledge/backend/services/retrieval.py",
+      "../mult_agent/mult_agent/example/bale-knowledge/eval/README.md",
+      "../mult_agent/mult_agent/example/bale-knowledge/eval/reports/ollama-baseline.md",
+      "../mult_agent/mult_agent/example/bale-knowledge/eval/reports/abstain-policy.md",
+      "../mult_agent/mult_agent/example/bale-knowledge/eval/reports/query-rewrite.md"
+    ]
+  },
   "agent": {
     "display_name": "工具调用型对话修复 Agent",
     "stage": "ReAct 运行时 + Planning&Executor + 服务化（检测 / 回退 / 受限改写）",
