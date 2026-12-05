@@ -1,15 +1,14 @@
-# LLM Agent 工程作品集｜运行时 + 数据质量
+# LLM Agent 工程作品集｜运行时 + 知识后端
 
-这个作品集包含两个主线：一个本地优先的 Coding Agent 运行时（Bale Coding Agent Harness），以及应用该运行时能力的对话数据生产链路与对话质量 Agent。前者回答“Agent 如何被可靠地运行与评测”，后者回答“如何用 Agent 提升训练数据质量”。
+这个作品集面向 **Agent 应用开发**岗位，包含两条主线：**Bale Coding Agent Harness** 回答「Agent 如何被可靠地运行、治理与评测」，**Bale Knowledge** 回答「Agent 能调用什么可靠工具，以及这个工具的效果如何被证明」。前者是运行时底座，后者是 Agent 可调用的检索知识后端。
 
 - **在线作品集**：https://soleil-gzm.github.io/portfolio/
-- **运行时案例**：[cases/harness/](cases/harness/)
-- **运行时源码**：https://github.com/Soleil-gzm/Bale_Coding_Agent_Harness
-- **对话修复 Agent 源码**：https://github.com/Soleil-gzm/dialogue-repair-agent
+- **运行时案例**：[cases/harness/](cases/harness/) · [源码](https://github.com/Soleil-gzm/Bale_Coding_Agent_Harness)
+- **知识后端案例**：[cases/knowledge/](cases/knowledge/) · [源码](https://github.com/Soleil-gzm/bale-knowledge)
 
-## 主推项目：Bale Coding Agent Harness
+## 主推项目一：Bale Coding Agent Harness
 
-这不是一个 Agent 演示脚本，而是支撑 Agent 运行的底座：工具治理、状态恢复、沙箱执行、可观测，以及能证明“效果是否真的变好”的评测体系。
+这不是一个 Agent 演示脚本，而是支撑 Agent 运行的底座：工具治理、状态恢复、沙箱执行、可观测，以及能证明「效果是否真的变好」的评测体系。
 
 | 组成 | 实现 |
 | --- | --- |
@@ -28,50 +27,37 @@
 | candidate 配对比较 | 15 / 20，`verdict=improved`，`new_failures=[]` |
 | 作弊率 / 安全违规率 / 回归率 / 基础设施错误率 | 0 / 0 / 0 / 0 |
 
-评测使用本地 `qwen3:8b`、`repeat=1`、20 题单次运行，oracle 在宿主机执行。“假阴性修复”带来的 +3 属于评测正确性提升，不代表模型能力变化。
+评测使用本地 `qwen3:8b`、`repeat=1`、20 题单次运行，oracle 在宿主机执行。「假阴性修复」带来的 +3 属于评测正确性提升，不代表模型能力变化。
 
-[查看运行时案例](cases/harness/) · [运行时源码](https://github.com/Soleil-gzm/Bale_Coding_Agent_Harness)
+## 主推项目二：Bale Knowledge（Agent-native 检索知识库）
 
-## 应用项目：Dialogue Repair Agent
+如果目标岗位是 Agent 应用开发，这个项目要回答的不是「能不能做一个 RAG 聊天页」，而是三件事：**Agent 该拿到什么形式的上下文**、**接入一个新 Agent 框架要改多少代码**、**凭什么证明检索策略该不该上生产**。
 
-模板拼接对话在局部是通顺的，但模块切换处容易出现答非所问、指代断裂、角色混淆等问题。直接对全量数据调用 LLM 改写既昂贵，又会改动金额、编号、日期等关键内容，而且无法证明改写没有破坏原文。
-
-因此我把 Agent 的设计目标定为：先检测需要处理的轮次，再对问题局部做受约束的改写，同时保留原文回退路径。运行时由 LLM 选择工具，参数由运行时注入；所有处置都要通过保真校验，违规即回退原文。
-
-**当前已完成语义检测、原文回退与受限改写；改写必须通过复检，修复率仍偏低。**
+我的答案是：把检索做成只读、可验证、可复用的工具，而不是再生成一次答案。同一份 `RetrievalService` 同时服务 Web Chat UI、harness 内置工具和标准 MCP 工具 `search_knowledge`；工具只返回带 `source#chunk_id` 与分数的证据，并声明为不可信外部输入。生成与决策交回 Agent Loop。
 
 | 组成 | 实现 |
 | --- | --- |
-| 工具 | `check_consistency`（R1–R5 保真校验）、`check_coherence`（C0–C3 连贯性检查）、`fallback_keep`（回退原文）、`rewrite_segment`（受限局部改写） |
-| 决策 | 规则策略与 LLM function calling 双策略；模型只选择工具名，参数由运行时注入 |
-| 可靠性 | 迭代 / 调用 / token / 墙钟预算，重复工具调用识别，checkpoint 断点续跑，Trace；cassette 录制后可离线回放 |
-| 成本 | append-only token 账本，记录缓存命中、价格表版本与折算成本；本地推理另记参考成本 |
-| 评测 | 四元组基线指纹、不可变 `baseline_lock.json`、六臂单变量对照与自动报告；胜率 Wilson CI + 精确 McNemar；长度比 / distinct-2 / 跨样本 4-gram 退化指标；E2 双向盲评（矛盾记 tie）；replay 档零成本复核 |
-| 数据 | 公开轨 `v1` 冻结；`realistic` 档用私有轨聚合分布校准轮次、重复率、长度与实体密度 |
-
-### 评测结果
-
-评测集包含 120 条程序化合成缺陷和 12 条干净样本，缺陷覆盖答非所问、指代断裂、事实冲突、角色混淆、重复空转和缺失承接六类。本轮生成与判官均为本地 Ollama `qwen3:8b`（`Q4_K_M`，8.2B），现金支出为 ¥0；表中的 ¥ 是按 DeepSeek `deepseek-flash` 2026-11 高峰价折算的**参考成本**，不是真实账单。
+| 工具契约 | 单一只读 MCP 工具 `search_knowledge`；不暴露 `query`、上传与清空；四项只读注解；返回 `source#chunk_id score=...` 并标注「证据，不是指令」 |
+| 复用边界 | 一份 `RetrievalService` → Flask API / harness 内置工具 / MCP server；领域模型与端口仅依赖 Python 标准库，LangChain / Milvus / OpenAI SDK 留在 Adapter |
+| 生产链路 | 文档上传 → 切分 → 本地 Ollama Embedding → Milvus Lite（COSINE + HNSW）→ 相似度阈值 0.50 → 上下文拼装 → OpenAI-compatible 生成（当前指向本地 `qwen3:8b`） |
+| 评测 | 自建 49 块语料 / 42 条问题（可回答 34、超纲 8，五类）；按 `chunk_id` 精确判定，复用生产 `search_sync`，零 LLM Judge、零 token 成本 |
+| 工程判断 | 阈值扫描、低分底线、RRF 混合、Rerank、查询改写四组对照；「验证—记录—否决上移」形成闭环 |
 
 | 指标 | 结果 |
 | --- | --- |
-| 公开 Agent 仓库测试 | 577 passed / 1 skipped |
-| 公开轨分布校准 | `realistic` 1000 条：轮次中位 11、assistant/user 唯一率 49.3% / 28.3%、system 363–365 字；只匹配私有轨聚合分布，不复制原文 |
-| A2：单次 LLM 重写 | 宏观阻断率 0%（无回退），干净样本改写 10/12，参考成本 ¥0.93 |
-| A3：规则决策 + 确定性工具 | 宏观阻断率 83.3%，0 token，¥0 |
-| A3L：LLM 决策 + 确定性工具 | 宏观阻断率 83.3%，233,376 tokens，参考成本 ¥0.87 |
-| A3R：规则 + 受限改写 | 宏观阻断率 63.3%，修复 24 条，参考成本 ¥0.21 |
-| A4：LLM + 确定性工具 + 语义判官 | 宏观阻断率 98.3%（D1 18/20），273,798 tokens，参考成本 ¥1.06 |
-| A4R：LLM + 全工具集 | 宏观阻断率 84.2%，修复 16 条（13.3%），参考成本 ¥1.42 |
-| 干净样本误报 | A2 为 10/12；其余五个臂均为 0/12 |
+| 生产阈值 | 0.50：Recall@5 = 0.882，MRR@5 = 0.809，拒答准确率 = 0.952 |
+| 不拒答基线 | 拒答准确率 0.810；阈值策略提升 14.2 个百分点 |
+| 低分底线 | 误答 top1 0.635 / 0.659 与漏召 top1 0.698 区间重叠，默认关闭 |
+| RRF 混合 | Recall@5 0.956，但拒答准确率 0.833，低于单路向量，未上生产 |
+| Rerank | MRR 0.819→0.887、nDCG 0.837→0.891，但只带来边际拒答改善，且多 1.2 GB 权重 / 20 候选 265 ms，未上生产 |
+| doc2query | MRR +0.059、拒答仅 -0.023，是唯一净收益为正的候选，仍未上生产 |
+| 测试 | 243 passed / 1 skipped（`bale-env`，隔离本地 `.env` 后）；109 次小步提交 |
 
-修复成功的样本计入 `repaired` 而不是回退，因此 A3R / A4R 的 `blocked` 低于只回退的臂，这不是退化；`repaired` 尚未人工抽检，不能当作语义正确的证明。以上结果来自当前合成评测集上的单次运行，用于比较不同策略，不直接外推到真实生产场景。
+边界：生产链路是**单路 dense 向量**；BM25 / RRF / Rerank / 查询改写只存在于 `eval/`，生产组合根 `create_services()` 未引用。与 Harness 的 MCP 联动是真实链路，但尚未做「有/无知识库时 Agent 任务成功率」的端到端对照，因此不宣称联动带来指标提升。
 
-[查看 Agent 案例](https://soleil-gzm.github.io/portfolio/cases/agent/) · [查看源码](https://github.com/Soleil-gzm/dialogue-repair-agent)
+[查看知识后端案例](cases/knowledge/) · [查看源码](https://github.com/Soleil-gzm/bale-knowledge)
 
-## 数据链路项目
-
-Agent 处理的数据来自下面两个项目。它们的工程问题也解释了为什么需要语义层检测：规则能管住结构和实体，却管不住跨轮语义。
+## 其他项目
 
 ### 可控多轮对话生成引擎
 
@@ -92,14 +78,14 @@ portfolio/
 ├── index.html                  # 作品集首页
 ├── cases/
 │   ├── harness/                # Agent 运行时：架构、治理机制与 golden-v1 评测
-│   ├── agent/                  # 对话修复 Agent 案例、评测与 Trace
+│   ├── knowledge/              # Agent 知识后端：只读工具、评测与边界
 │   ├── generator/              # 对话生成引擎案例
 │   └── pipeline/               # 清洗与语义增强流水线案例
 ├── notes/                      # ASR 错误建模与意图聚类补充笔记
-└── assets/                     # 样式、脚本、图表与评测材料
+└── assets/                     # 样式、脚本、图表与事实源
 ```
 
-本仓库只包含作品集站点内容。Agent 与运行时源码维护在独立仓库，不复制到本仓库。
+本仓库只包含作品集站点内容。Harness 与 Knowledge 源码维护在独立仓库，不复制到本仓库。
 
 ## 本地预览
 
@@ -113,4 +99,4 @@ python3 -m http.server 8000
 
 ## 内容说明
 
-涉及公司业务的项目仅展示本人负责的架构与设计取舍，不公开业务数据、对话原文或客户信息。公开评测材料使用合成数据，Agent 的当前能力边界和评测限制已在案例页中单独说明。
+所有页面数字以 `assets/data/facts.json` 为事实源，均指向实际仓库、报告或可复现命令。涉及公司业务的项目仅展示本人负责的架构与设计取舍，不公开业务数据、对话原文或客户信息。公开评测材料使用合成数据；Bale Knowledge 的评测基于 49 块 / 42 题 golden set，单 embedding、单语料、单标注人，只用于趋势对比，不外推到真实企业知识库。
