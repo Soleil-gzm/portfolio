@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LLM Agent · Runtime &amp; Evaluation | Portfolio</title>
-  <meta name="description" content="LLM Agent 工程作品集：Coding Agent Harness（工具治理、沙箱、golden-v1 可复现评测）、ReAct 与 Planning&amp;Executor 决策、工具契约、FastAPI + Docker 服务化、Ollama RAG，以及对话数据生成清洗链路。">
+  <meta name="description" content="LLM Agent 工程作品集：Coding Agent Harness（工具治理、沙箱、golden-v1 可复现评测）与 Bale Knowledge（只读 MCP 工具 search_knowledge、一份检索服务三个消费端、49 块 / 42 题确定性评测），以及对话数据生成清洗链路。">
   <meta name="theme-color" content="#f7f5f0">
   <link rel="stylesheet" href="assets/css/site.css">
   <script src="assets/js/site.js" defer></script>
@@ -37,17 +37,17 @@
         <p class="hero-subtitle">Coding Harness · 本地 RAG 知识库 · MCP 联动</p>
         <div class="lede">
           <p>
-            我做的不是单个 demo，而是一套可联动的 LLM Agent 基础设施：
-            <strong>Bale Coding Agent Harness</strong> 负责让 Agent 可停、可续、可审计、可评测；
-            <strong>Bale Knowledge</strong> 是本地优先的 RAG 知识库，负责给 Agent 提供可溯源的上下文。
+            我做的不是单个 demo，而是一套面向 Agent 应用开发的基础设施：
+            <strong>Bale Coding Agent Harness</strong> 让 Agent 可停、可续、可审计、可评测；
+            <strong>Bale Knowledge</strong> 把检索做成 Agent 可直接调用的只读工具，并提供可验证证据。
           </p>
           <p>
-            两个项目通过 <strong>MCP 协议</strong>真实联动：Harness 跑编码任务时，通过 <code>knowledge_search</code>
-            工具检索知识库，把项目规范与历史文档作为上下文注入 prompt，而不是把所有东西塞进 prompt 或硬编。
+            两个项目通过 <strong>MCP 协议</strong>真实联动：Harness 跑编码任务时，通过 <code>search_knowledge</code>
+            检索项目规范与历史文档。工具只返回带 <code>source#chunk_id</code> 与分数的证据，生成与决策交回 Agent Loop。
           </p>
           <p>
             我关注的不只是让 Agent 跑通一次，而是让它<strong>可被交付</strong>：工具副作用可控、长任务可恢复、
-            效果能被评测证明、检索不到时敢说不知道。
+            效果能被确定性评测证明，检索不到时返回「无匹配」而不是硬编。
           </p>
         </div>
 
@@ -61,8 +61,8 @@
             <div class="stat-label">golden-v1 任务（三层 oracle · agent 端禁网）</div>
           </div>
           <div class="stat">
-            <div class="stat-value">本地</div>
-            <div class="stat-label">Knowledge 零云端依赖 · Milvus Lite · Ollama</div>
+            <div class="stat-value">0.952</div>
+            <div class="stat-label">Knowledge 拒答准确率（阈值 0.50，49 块 / 42 题）</div>
           </div>
         </div>
 
@@ -87,11 +87,11 @@
           </article>
           <article class="lineage-step">
             <h3>知识后端</h3>
-            <p>Bale Knowledge：本地优先的 RAG 知识库，Milvus Lite + Ollama + 混合检索 + Rerank + 阈值弃权。给 Agent 提供可溯源的上下文。</p>
+            <p>Bale Knowledge：Agent-native 检索知识库。一份 RetrievalService 同时服务 Web、harness 内置工具与只读 MCP search_knowledge；生产是单路向量 + 阈值 0.50，优化实验留在评测侧。</p>
           </article>
           <article class="lineage-step">
             <h3>MCP 联动</h3>
-            <p>两个项目通过 MCP 协议真实联动：Agent 写代码时自动检索知识库，检索不到时明确弃权，而不是硬编。</p>
+            <p>两个项目通过 MCP 协议真实联动：Agent 写代码时检索知识库，拿到的是证据片段；检索不到时返回「无匹配」，由 Agent 侧决定如何表达不确定性。</p>
           </article>
         </div>
       </div>
@@ -129,13 +129,13 @@
             </div>
             <dl>
               <dt>问题</dt>
-              <dd>RAG demo 绑死云端向量库 + OpenAI；检索不到时硬编，不敢说不知道。</dd>
+              <dd>RAG demo 绑死云端向量库 + OpenAI；检索逻辑无法被 Agent 框架复用，检索不到时硬编。</dd>
               <dt>我的角色</dt>
-              <dd>独立设计并实现摄取、检索、生成、弃权与前后端。</dd>
+              <dd>独立设计并实现检索服务、三个消费端、只读 MCP 工具与 golden set 评测。</dd>
               <dt>关键手段</dt>
-              <dd>Milvus Lite 本地文件、Ollama Embedding、混合检索 + Rerank、相似度阈值弃权、MCP Server。</dd>
+              <dd>一份 RetrievalService → Web / harness 内置工具 / MCP search_knowledge；evidence-only + 只读注解；阈值 0.50；RRF / Rerank / doc2query 仅评测。</dd>
               <dt>证据</dt>
-              <dd>零云端依赖 · 零 GPU · 零成本；带引用卡片的可溯源问答；与 Harness 的 MCP 真实联动。</dd>
+              <dd>49 块 / 42 题；Recall@5 0.882、MRR 0.809、拒答准确率 0.952（基线 0.810）；243 passed / 1 skipped。</dd>
             </dl>
             <span class="card-more">查看架构与界面 →</span>
           </a>
@@ -187,8 +187,8 @@
         <div class="evidence">
           <div><b>578 tests</b>Harness 全量测试（7 Docker 集成默认跳过）</div>
           <div><b>20 tasks</b>golden-v1 三层 oracle · agent 端禁网</div>
-          <div><b>本地</b>Knowledge 零云端 · Milvus Lite · Ollama</div>
-          <div><b>MCP</b>两个项目真实联动 · knowledge_search 工具</div>
+          <div><b>0.952</b>Knowledge 拒答准确率 · Recall@5 0.882 · 49 块 / 42 题</div>
+          <div><b>MCP</b>两个项目真实联动 · search_knowledge 工具</div>
         </div>
 
         <div class="callout warn">
@@ -199,12 +199,12 @@
             「假阴性修复」提升的是评测正确性，不代表模型能力变化。
           </p>
           <p>
-            <strong>Bale Knowledge</strong> 是本地优先的 RAG 演示：Milvus Lite 单文件、单用户，
-            评测基于 <code>eval/fixtures/golden_set.json</code>（约 30 条程序问答），只用于策略趋势对比，
-            不直接外推到真实企业知识库。本地 <code>qwen3:8b</code> 与 <code>qwen3-embedding:0.6b</code>，实际支出 ¥0。
+            <strong>Bale Knowledge</strong> 是 Agent 可调用的本地检索知识库：生产单路 dense 向量 + 阈值 0.50，
+            评测基于 <code>eval/fixtures/golden_set.json</code>（49 块 / 42 题，可回答 34 / 超纲 8）。
+            BM25 / RRF / Rerank / 查询改写只在 <code>eval/</code>，未上生产；生成端走 OpenAI-compatible 适配器，当前指向本地 Ollama <code>qwen3:8b</code>。
           </p>
           <p>
-            两个项目的 MCP 联动是真实链路，但<strong>尚未做端到端评测</strong>（即「有/无知识库时 Agent 任务成功率差异」），
+            两个项目的 MCP 联动是真实链路，但<strong>尚未做端到端评测</strong>（即「有 / 无知识库时 Agent 任务成功率差异」），
             因此不宣称联动带来指标提升。
           </p>
           <p>
