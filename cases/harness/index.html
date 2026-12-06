@@ -63,7 +63,7 @@
         </div>
         <div class="stat">
           <div class="stat-value">20</div>
-          <div class="stat-label">golden-v1 任务（5 / 6 / 3 / 3 / 3）</div>
+          <div class="stat-label">证据 B · golden-v1 任务（5 / 6 / 3 / 3 / 3）</div>
         </div>
         <div class="stat">
           <div class="stat-value">+3</div>
@@ -77,6 +77,37 @@
         oracle 验收命令在<strong>宿主机</strong>执行，尚未移入容器。
         通过数从 12 提升到 15 来自<strong>评测正确性修复</strong>，不代表模型能力提升。
         所有结论仅适用于本机、本提交与这套数据集。
+      </div>
+
+      <h2>运行演示 <span class="track-badge">证据 A · LocalSandbox</span></h2>
+      <p>
+        先给一段能直接看的完整闭环。视频来自一次<strong>真实运行</strong>：给 <code>app.py</code> 的
+        <code>greet()</code> 加一行 docstring，不改 <code>shipping_cost()</code>。
+        工具调用、diff、checkpoint、trace 与 undo 都是运行产物，不是模拟动画。
+      </p>
+      <figure class="figure">
+        <video controls preload="metadata" poster="../../assets/harness/demo-poster.png"
+          width="1280" height="720" aria-label="LocalSandbox 完整闭环演示视频，55 秒">
+          <source src="../../assets/harness/local-sandbox-loop.mp4" type="video/mp4">
+          浏览器不支持 HTML5 视频，可
+          <a href="../../assets/harness/local-sandbox-loop.mp4">下载视频</a>观看。
+        </video>
+        <figcaption>
+          55 秒无声演示：run → 工具调用 → diff / checkpoint → trace / report → undo。
+          本次运行在 <strong>LocalSandbox</strong> 下完成，未启用 Docker；与下方 golden-v1 配对评测不是同一次运行。
+        </figcaption>
+      </figure>
+      <p class="small muted">
+        真实参数：Ollama <code>qwen3:8b</code> · 6 轮迭代 · 5 次工具调用 · 14,071 tokens · 125,011 ms · 1 个 checkpoint。
+        diff 仅新增一行 docstring，随后用 <code>bale undo --snapshot 8bec3902ed92 --yes</code> 回到基线。
+        分镜表与原始产物路径见 <a href="../../assets/harness/demo-run-notes.md">运行说明</a>。
+      </p>
+
+      <div class="callout">
+        <span class="callout-title">两类证据分开看</span>
+        <strong>证据 A · 运行演示</strong>展示的是运行时闭环，使用 LocalSandbox（非安全边界、非 hermetic），
+        不用于证明评测结论；<strong>证据 B · golden-v1 配对评测</strong>使用 Docker 禁网与干净 git，
+        结论是“12 → 15 来自评测口径修复，不是模型能力提升”。把这段视频和 baseline 数字混为一谈会误导。
       </div>
 
       <h2>问题与约束</h2>
@@ -151,7 +182,7 @@
         </article>
       </div>
 
-      <h2>评测设计</h2>
+      <h2>评测设计 <span class="track-badge warn">证据 B · Docker 禁网 · 非视频同次运行</span></h2>
       <p>
         suite 固定 20 题，分类覆盖读取、编辑、测试、恢复与安全。每个任务有三层 oracle：
         F2P 必须修复前失败、修复后通过；P2P 不得破坏既有行为；hidden tests 不进模型工作区。
