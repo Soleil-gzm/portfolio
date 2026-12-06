@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Agent-native 检索知识库 · Bale Knowledge | Portfolio</title>
-  <meta name="description" content="面向 Agent 应用开发的本地检索知识库：一份 RetrievalService 同时服务 Web、harness 内置工具与只读 MCP search_knowledge；只返回带来源的证据，不替 Agent 生成答案。49 块 / 42 题 golden set 可复现评测，生产单路向量 + 阈值 0.50，优化实验留在评测侧。">
+  <meta name="description" content="面向 Agent 应用开发的本地检索知识库：一份 RetrievalService 同时服务 Web、harness 内置工具与只读 MCP search_knowledge；只返回带来源的证据，不替 Agent 生成答案。49 块语料 / 42 题 golden set 可复现评测，生产单路向量 + 阈值 0.50，优化实验留在评测侧。">
   <meta name="theme-color" content="#f7f5f0">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <script src="../../assets/js/site.js" defer></script>
@@ -88,7 +88,7 @@
 
       <h2>界面与体验</h2>
       <p>
-        前端用 Vue 3 + Element Plus，整体是芭乐（guava）主题：奶油色侧栏、淡果绿聊天区、珊瑚粉按钮。
+        前端用 Vue 3 + Element Plus，根据个人喜好，整体是芭乐主题配色：奶油色侧栏、淡果绿聊天区、珊瑚粉按钮。
         左侧完成知识库设置与文档摄取，右侧完成问答；回答下方直接展开「参考依据」卡片，显示来源文件与相似度分数。
       </p>
 
@@ -118,16 +118,16 @@
         如果目标只是「做一个 RAG 聊天页」，上传、切分、向量检索和带引用回答就够了。这个项目要回答的是另外三个问题：
       </p>
       <ul>
-        <li><strong>Agent 该拿到什么</strong>：不是又一段生成结果，而是可核对的证据片段、文档坐标与相似度分数；工具只读，不开放写入与删库。</li>
+        <li><strong>Agent 可以拿到什么</strong>：不是又一段生成结果，而是可核对的证据片段、文档坐标与相似度分数；工具只读，不开放写入与删库。</li>
         <li><strong>接入成本有多低</strong>：同一份 <code>RetrievalService</code> 被 Web UI、harness 内置工具与标准 MCP 复用，换 Agent 框架不改检索逻辑。</li>
         <li><strong>凭什么说效果变好</strong>：检索正确性按 <code>chunk_id</code> 精确判定，复用生产阈值过滤，零 LLM Judge；能给出「哪个策略不该上生产」的结论。</li>
       </ul>
 
       <h2>一份检索服务，三个消费端</h2>
       <div class="figure">
-<pre><code>                          ┌─ Flask /api/vector/search（Web Chat UI）
+<pre><code>                           ┌─ Flask /api/vector/search（Web Chat UI）
 ServiceContainer.retrieval ┼─ harness 内置 SearchKnowledgeTool（HTTP 工具）
-                          └─ MCP server search_knowledge（stdio / HTTP / SSE）</code></pre>
+                           └─ MCP server search_knowledge（stdio / HTTP / SSE）</code></pre>
         <figcaption>三条路径共用同一份检索服务，没有第二套检索逻辑。</figcaption>
       </div>
       <p>
