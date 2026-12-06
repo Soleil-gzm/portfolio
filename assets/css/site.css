@@ -618,10 +618,38 @@ tbody tr:hover {
 }
 
 .figure img,
-.figure svg {
+.figure svg,
+.figure video {
   display: block;
   width: 100%;
   margin-inline: auto;
+}
+
+.figure video {
+  height: auto;
+  background: #17181a;
+  border-radius: 6px;
+}
+
+.track-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 0.14rem 0.55rem;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.track-badge.warn {
+  color: var(--warn);
+  background: var(--warn-soft);
+  border-color: var(--warn);
 }
 
 .figure figcaption {
