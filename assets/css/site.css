@@ -510,6 +510,87 @@ tbody tr:hover {
   font-weight: 600;
 }
 
+/* ---------- about card ---------- */
+
+.about {
+  display: grid;
+  gap: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  border-left: 3px solid var(--accent);
+  padding: 1.2rem 1.35rem;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  max-width: 46em;
+}
+
+.about .about-name {
+  font-weight: 650;
+  color: var(--ink);
+  font-size: 1.02rem;
+}
+
+.about .about-target {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.about a {
+  word-break: break-all;
+}
+
+/* ---------- capability chain ---------- */
+
+.chain {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
+  counter-reset: step;
+}
+
+.chain-step {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1rem 0.9rem;
+}
+
+.chain-step::before {
+  counter-increment: step;
+  content: "0" counter(step);
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.45rem;
+}
+
+.chain-step h3 {
+  font-size: 0.92rem;
+  margin: 0 0 0.4rem;
+}
+
+.chain-step p {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .chain {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .chain {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- evidence strip ---------- */
 
 .evidence {
