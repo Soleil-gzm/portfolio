@@ -4,8 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Agent-native 检索知识库 · Bale Knowledge | Portfolio</title>
-  <meta name="description" content="面向 Agent 应用开发的本地检索知识库：一份 RetrievalService 同时服务 Web、harness 内置工具与只读 MCP search_knowledge；只返回带来源的证据，不替 Agent 生成答案。49 块语料 / 42 题 golden set 可复现评测，生产单路向量 + 阈值 0.50，优化实验留在评测侧。">
+  <title>Bale Knowledge · 企业知识库问答 | Portfolio</title>
+  <meta name="description" content="企业私有知识问答系统：多格式文档异步入库、向量语义检索、带证据引用的 RAG 问答与拒答机制，并封装为只读 MCP 工具供 Agent 直接调用。">
   <meta name="theme-color" content="#f7f5f0">
   <link rel="stylesheet" href="../../assets/css/site.css">
   <script src="../../assets/js/site.js" defer></script>
@@ -38,214 +38,167 @@
       </nav>
 
       <header class="case-hero">
-        <p class="eyebrow">Case 01 · Agent Knowledge Backend</p>
+        <p class="eyebrow">Case 01 · Enterprise Knowledge Q&A</p>
         <h1>Bale Knowledge</h1>
         <p class="lede">
-          一个面向 Agent 应用开发的本地检索知识库：同一份 <code>RetrievalService</code> 同时支撑 Web 问答、
-          harness 内置工具与只读 MCP 工具 <code>search_knowledge</code>。工具只返回带
-          <code>source#chunk_id</code> 与分数的证据，不替 Agent 生成答案；生产链路是单路向量加相似度阈值
-          0.50，检索质量由 49 块 / 42 题的 golden set 可复现验证。
+          一个企业私有知识问答系统：上传 PDF / Word / Excel 后自动完成向量化入库，
+          提问时先检索私有知识再生成<strong>带引用出处</strong>的答案；知识库没有相关资料时
+          直接拒答、不硬编。检索能力同时封装为标准 MCP 只读工具，任意 Agent 或 IDE 可随时查证文档。
         </p>
         <div class="case-meta">
-          <span>Agent-native tool</span>
-          <span>search_knowledge · MCP</span>
           <span>Flask + Vue 3</span>
           <span>Milvus Lite · Ollama</span>
-          <span>Golden-set eval</span>
-          <span>eval-only: RRF / Rerank / doc2query</span>
+          <span>OpenAI 兼容生成</span>
+          <span>MCP search_knowledge</span>
+          <span>Golden-set 评测</span>
         </div>
       </header>
 
       <div class="stats" aria-label="关键结果">
         <div class="stat">
+          <div class="stat-value">6 类</div>
+          <div class="stat-label">支持格式：txt / md / pdf / csv / docx / xlsx，单文件 20 MiB</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">3 端</div>
+          <div class="stat-label">同一套检索服务复用：Web 问答 / Agent 内置工具 / MCP 工具</div>
+        </div>
+        <div class="stat">
           <div class="stat-value">0.952</div>
-          <div class="stat-label">拒答准确率（阈值 0.50，49 块 / 42 题；不拒答基线 0.810）</div>
-        </div>
-        <div class="stat">
-          <div class="stat-value">0.882</div>
-          <div class="stat-label">Recall@5（MRR@5 0.809；仅统计 34 条可回答问题）</div>
-        </div>
-        <div class="stat">
-          <div class="stat-value">3</div>
-          <div class="stat-label">消费端共用一份 RetrievalService：Web / harness 工具 / MCP</div>
+          <div class="stat-label">拒答准确率（49 块 / 42 题 golden set，阈值 0.50；不拒答基线 0.810）</div>
         </div>
         <div class="stat">
           <div class="stat-value">243</div>
-          <div class="stat-label">测试通过（1 skipped，bale-env；隔离本地 .env 后）</div>
+          <div class="stat-label">自动化测试通过（1 skipped），含架构分层契约测试</div>
         </div>
       </div>
 
-      <div class="callout warn">
-        <span class="callout-title">先读边界</span>
-        生产链路是 <code>Milvus Lite</code> 单路 dense 向量检索（COSINE + HNSW）加相似度阈值 <code>0.50</code>；
-        BM25 / RRF / Rerank / 查询改写只存在于 <code>eval/</code>，生产组合根 <code>create_services()</code> 未引用。
-        <code>ABSTAIN_MIN_SCORE</code> 低分底线经验证后默认关闭。评测集为 49 块语料 / 42 条问题（可回答 34、超纲 8），
-        单 embedding、单语料、单标注人，只用于趋势对比。生成端走 OpenAI-compatible 适配器，当前指向本地 Ollama
-        <code>qwen3:8b</code>。与 Harness 的 MCP 联动是真实链路，但尚未做「有 / 无知识库时 Agent 任务成功率」的端到端对照。
+      <h2>项目背景</h2>
+      <p>
+        大模型直接回答企业内部问题时最常见的两个毛病：一是<strong>凭空编造</strong>，把没依据的内容说得很肯定；
+        二是<strong>绑死在云端服务上</strong>，检索逻辑写死在一个聊天页面里，别的 Agent 框架想用只能重写一遍。
+        这个项目要解决的就是这两件事：让答案<strong>有出处可核对</strong>、让知识库<strong>成为 Agent 可调用的外部事实来源</strong>。
+      </p>
+
+      <h2>实际实现了什么功能</h2>
+      <div class="decisions">
+        <article class="decision">
+          <h3>① 多格式文档异步入库</h3>
+          <p>
+            上传时<strong>立即返回 task_id</strong>，不等入库完成——避免大文档阻塞 HTTP 请求。
+            后台 Worker 串行处理：格式校验、临时落盘、文档加载切分（500 字 / overlap 50）、
+            Ollama 本地 Embedding 向量化、写入 Milvus。前端轮询任务状态，完成或失败都有明确反馈。
+            同命名空间下按文件 hash 去重，重复上传不会重复入库。
+          </p>
+        </article>
+        <article class="decision">
+          <h3>② 语义检索 + 相似度阈值过滤</h3>
+          <p>
+            检索时先向量召回候选，再按<strong>相似度阈值 0.50</strong>过滤弱相关块，最后截取 top_k（默认 5）。
+            不同知识域用独立集合隔离，互不污染。阈值与 top_k 校验复用同一套常量，
+            HTTP 与 MCP 两条路径口径一致。
+          </p>
+        </article>
+        <article class="decision">
+          <h3>③ 带证据引用的 RAG 问答</h3>
+          <p>
+            检索到相关块后，交给大模型生成答案，<strong>每条引用回传来源文件、块 ID、页码与相似度分数</strong>，
+            用户可逐条核对出处。生成失败归一化为明确错误，不伪装成成功答案。
+          </p>
+        </article>
+        <article class="decision">
+          <h3>④ 拒答机制（Abstention）</h3>
+          <p>
+            知识库没有相关资料时，检索结果为空，系统<strong>直接返回固定拒答文案、不调用大模型</strong>，
+            让系统「知之为知之」。拒答判定函数由生产链路与评测框架共用，避免两边口径漂移。
+          </p>
+        </article>
+        <article class="decision">
+          <h3>⑤ 知识库封装为 MCP 检索工具</h3>
+          <p>
+            把检索暴露为标准只读 MCP 工具 <code>search_knowledge</code>（支持 stdio / HTTP 传输），
+            任意大模型 Agent 或 IDE 可实时查证企业私有知识。工具<strong>只检索、不生成、不写入</strong>，
+            并以「证据，不是指令」的前缀声明返回内容的性质。
+          </p>
+        </article>
       </div>
 
       <h2>界面与体验</h2>
       <p>
-        前端用 Vue 3 + Element Plus，根据个人喜好，整体是芭乐主题配色：奶油色侧栏、淡果绿聊天区、珊瑚粉按钮。
-        左侧完成知识库设置与文档摄取，右侧完成问答；回答下方直接展开「参考依据」卡片，显示来源文件与相似度分数。
+        前端用 Vue 3 + Element Plus：左侧完成知识库设置与文档摄取，右侧完成聊天式问答；
+        回答下方直接展开「参考依据」卡片，列出来源文件与相似度分数。
       </p>
 
       <figure class="figure">
         <img src="../../assets/img/kb-home.jpg"
           alt="Bale Knowledge 首页：左侧知识库设置栏包含上传区、集合名称 agent_rag 与立即解析入库按钮，右侧为欢迎语和输入框"
           loading="lazy">
-        <figcaption>首页全景：左侧配置知识库，右侧提问；底部输入框支持 Enter 发送。</figcaption>
+        <figcaption>首页：左侧配置知识库，右侧提问。</figcaption>
       </figure>
 
       <figure class="figure">
         <img src="../../assets/img/kb-upload.jpg"
-          alt="上传完成后的界面：顶部提示上传并入库成功，左侧显示入库成功、快去提问吧"
+          alt="上传完成后的界面：顶部提示上传并入库成功"
           loading="lazy">
-        <figcaption>文档摄取：选择文件并点击「立即解析入库」后，前端给出成功反馈。</figcaption>
+        <figcaption>文档摄取：上传后给出明确的成功反馈。</figcaption>
       </figure>
 
       <figure class="figure">
         <img src="../../assets/img/kb-qa.jpg"
-          alt="问答结果：问题为 bale-knowledge 有什么功能，回答下方展开参考依据 5 卡片，列出 document.txt 与 bale-knowledge.docx 及相似度分数"
+          alt="问答结果：回答下方展开参考依据卡片，列出来源文件与相似度分数"
           loading="lazy">
-        <figcaption>问答结果：回答自动附「参考依据 (5)」，可展开查看具体文档与相似度分数。</figcaption>
+        <figcaption>问答结果：每条答案自动附「参考依据」，可展开核对出处。</figcaption>
       </figure>
 
-      <h2>为什么这是 Agent 应用开发项目</h2>
-      <p>
-        如果目标只是「做一个 RAG 聊天页」，上传、切分、向量检索和带引用回答就够了。这个项目要回答的是另外三个问题：
-      </p>
-      <ul>
-        <li><strong>Agent 可以拿到什么</strong>：不是又一段生成结果，而是可核对的证据片段、文档坐标与相似度分数；工具只读，不开放写入与删库。</li>
-        <li><strong>接入成本有多低</strong>：同一份 <code>RetrievalService</code> 被 Web UI、harness 内置工具与标准 MCP 复用，换 Agent 框架不改检索逻辑。</li>
-        <li><strong>凭什么说效果变好</strong>：检索正确性按 <code>chunk_id</code> 精确判定，复用生产阈值过滤，零 LLM Judge；能给出「哪个策略不该上生产」的结论。</li>
-      </ul>
+      <h2>技术亮点</h2>
 
-      <h2>一份检索服务，三个消费端</h2>
+      <h3>一份检索服务，三个消费端</h3>
       <div class="figure">
 <pre><code>                           ┌─ Flask /api/vector/search（Web Chat UI）
 ServiceContainer.retrieval ┼─ harness 内置 SearchKnowledgeTool（HTTP 工具）
                            └─ MCP server search_knowledge（stdio / HTTP / SSE）</code></pre>
-        <figcaption>三条路径共用同一份检索服务，没有第二套检索逻辑。</figcaption>
+        <figcaption>三条路径共用同一份检索服务，换 Agent 框架不重写检索逻辑。</figcaption>
       </div>
       <p>
-        领域模型与端口只使用 Python 标准库；LangChain、Milvus 与 OpenAI SDK 停留在 Adapter。
-        <code>composition.py</code> 是唯一读取配置并组装服务的地方。换向量库、换模型、换 Agent 框架，改动都落在边界上。
+        后端是<strong>依赖方向单向的四层结构</strong>（domain / services / adapters / composition）：
+        领域模型只放纯数据类与端口接口，不依赖任何外部 SDK；Milvus、Ollama、OpenAI 的调用全部收敛在 Adapter 层；
+        <code>composition.py</code> 是唯一组装点。换向量库、换生成模型、换 Agent 框架，改动都落在边界上。
+      </p>
+
+      <h3>只读 MCP 工具的治理设计</h3>
+      <p>
+        MCP 工具刻意只暴露 <code>search_knowledge</code>：不开放生成（避免和 Agent 双重生成）、
+        不开放上传与清空（避免不可逆写入被协议层触发）。返回值带 <code>source#chunk_id</code> 与相似度分数，
+        并附「untrusted source material」前缀——把检索结果当作外部证据，而不是可以执行的指令，防范提示词注入。
+      </p>
+
+      <h3>可复现的检索评测框架</h3>
+      <p>
+        自建 49 块语料 / 42 条问题的 golden set，覆盖事实、编号、对比、改写、超纲五类。
+        相关性按 <code>chunk_id</code> 精确判定，<strong>复用生产的检索链路做评测，零 LLM Judge、零 token 成本</strong>。
+        用这套框架把相似度阈值 0.50 从「拍脑袋」变成了有数据支撑的选择：它是拒答准确率最高点（0.952），
+        同时保持 Recall@5 0.882；降到 0.30 召回只多 0.03，拒答准确率却掉到 0.810。
       </p>
 
       <h2>架构</h2>
       <figure class="figure">
         <img src="../../assets/img/kb-architecture.svg"
-          alt="Bale Knowledge 架构：生产链路为摄取、单路向量检索、阈值过滤与生成工具化；评测侧的 RRF、Rerank 与查询改写以虚线标注为 eval-only"
+          alt="Bale Knowledge 架构：文档摄取、单路向量检索、阈值过滤、带引用的问答，以及封装为 MCP 工具"
           loading="lazy">
-        <figcaption>实线是生产链路；虚线是评测侧策略对比，未接入生产组合根。</figcaption>
+        <figcaption>生产链路：文档上传 → 切分 → 本地 Embedding → 向量库 → 阈值过滤 → 带引用生成。</figcaption>
       </figure>
-      <p>
-        生产链路：文档上传 → LangChain Loader / Splitter → 本地 Ollama Embedding → Milvus Lite（COSINE + HNSW）
-        → 相似度阈值 0.50 → 上下文拼装 → OpenAI-compatible 生成（当前指向本地 Ollama）。
-        虚线分支里的 BM25、RRF、Rerank 与查询改写只在 <code>eval/</code> 中做对照实验。
-      </p>
 
-      <h2>关键决策</h2>
-      <div class="decisions">
-        <article class="decision">
-          <h3>工具只返回证据，不替 Agent 做决策</h3>
-          <p>
-            MCP 工具名是 <code>search_knowledge</code>，刻意不暴露 <code>query</code>、上传与清空：生成交回 Agent Loop，
-            避免知识库和 Agent 各生成一次。返回值带 <code>source#chunk_id</code> 与 <code>score</code>，并以
-            “untrusted source material” 前缀声明这是外部证据而不是指令。四项只读注解
-            （<code>readOnlyHint</code> / <code>destructiveHint=false</code> / <code>idempotentHint</code> /
-            <code>openWorldHint=false</code>）让客户端也能做治理。
-          </p>
-        </article>
-
-        <article class="decision">
-          <h3>生产只保留单路向量与阈值 0.50</h3>
-          <p>
-            阈值扫描覆盖 0.30–0.70：0.30 只多 0.03 召回，拒答准确率却从 0.952 掉到 0.810；0.65 以上召回接近腰斩。
-            0.50 是拒答准确率最高点，同时保持 Recall@5 = 0.882。阈值必须绑定 COSINE 分数分布，
-            不能和 BM25 或 RRF 的分数口径横向比较。
-          </p>
-        </article>
-
-        <article class="decision">
-          <h3>把优化留在评测侧，直到拒答判据过关</h3>
-          <p>
-            低分底线被否决：漏出去的超纲问题 top1 是 0.635 / 0.659，漏召的可回答问题 top1 高达 0.698，区间重叠，
-            不存在能切开的固定分数。RRF 把 Recall@5 推到 0.956，但拒答准确率只有 0.833；Rerank 提升 MRR 与 nDCG，
-            却只换来边际拒答改善，代价是 1.2 GB 权重与 20 候选 265 ms。doc2query 是唯一净收益为正的候选
-            （MRR +0.059、拒答 -0.023），同样未上生产。
-          </p>
-        </article>
-
-        <article class="decision">
-          <h3>领域层零框架依赖，替换成本落在边界</h3>
-          <p>
-            <code>Chunk</code> / <code>SearchHit</code> / <code>Answer</code> 与 Ports 用 dataclass 与 Protocol 定义，
-            不依赖 Flask、Milvus、LangChain 或 OpenAI SDK。测试覆盖领域独立导入、Retriever 契约、Service 编排、
-            HTTP API、架构回归与 MCP 工具契约，共 243 passed / 1 skipped（隔离本地 <code>.env</code> 后）。
-          </p>
-        </article>
-      </div>
-
-      <h2>检索评测</h2>
-      <p>
-        在同一份 <code>eval/fixtures/golden_set.json</code>（49 块语料 / 42 条问题，五类）上对比。
-        相关性按 <code>chunk_id</code> 精确判定；召回与排序指标只统计 34 条可回答问题，拒答准确率统计全部 42 条。
-        完整报告见 <code>eval/reports/</code>。
-      </p>
-      <div class="figure">
-        <table>
-          <thead>
-            <tr>
-              <th>策略</th>
-              <th>阈值</th>
-              <th>Recall@5</th>
-              <th>MRR@5</th>
-              <th>拒答准确率</th>
-              <th>生产</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>单路向量（当前生产）</strong></td><td>0.50</td><td><strong>0.882</strong></td><td>0.809</td><td><strong>0.952</strong></td><td>✅</td></tr>
-            <tr><td>不拒答基线</td><td>—</td><td>0.882</td><td>0.809</td><td>0.810</td><td>否</td></tr>
-            <tr><td>阈值 + 低分底线</td><td>0.50 / 0.60</td><td>0.853（有效召回）</td><td>—</td><td>0.905</td><td>否 · 默认关闭</td></tr>
-            <tr><td>RRF 混合</td><td>0.50–0.90</td><td>0.956</td><td>0.861</td><td>0.833</td><td>否</td></tr>
-            <tr><td>单路向量 + Rerank</td><td>0.30</td><td>0.926</td><td>0.877</td><td>0.952</td><td>否 · 代价见上</td></tr>
-            <tr><td>doc2query</td><td>0.60</td><td>0.926</td><td>0.858</td><td>0.929</td><td>否 · 候选</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="small muted">
-        各路分数口径不同（COSINE、RRF 排名分、Rerank 概率），阈值不可横向比较；表格只用于呈现同一 golden set 上的相对结论。
-        Precision@5 约 0.21 是因为多数问题只有 1 个相关块而 k 固定为 5，不作为成果指标。
-      </p>
-
-      <h2>与 Bale Coding Agent Harness 的联动</h2>
+      <h2>与 Bale Coding Agent 的联动</h2>
       <ul>
-        <li>Harness 内置工具走 HTTP，MCP <code>search_knowledge</code> 走标准协议；两条路径复用同一份检索服务与证据格式。</li>
+        <li>两个项目通过 MCP 协议真实打通：Coding Agent 写代码时，可通过 <code>search_knowledge</code> 查证项目文档与历史规范。</li>
         <li>工具返回的是证据片段与坐标，不是答案；Agent 自己决定是否引用、如何组织回答。</li>
-        <li>检索不到时返回 <code>No matches ...</code>，由 Agent 侧决定如何表达不确定性；知识库不宣称端到端拒答成功率。</li>
-        <li>尚未做「有 / 无知识库」任务成功率对照，因此不宣称联动带来指标提升。</li>
+        <li>检索不到时返回「No matches」，由 Agent 侧决定如何表达不确定性。</li>
       </ul>
-
-      <h2>边界与下一步</h2>
-      <ul>
-        <li><strong>单用户、单文件</strong>：Milvus Lite 单进程，不适合并发生产；无认证、授权与集合级 ACL。</li>
-        <li><strong>评测粒度有限</strong>：42 题、单 embedding、单语料、单标注人，只够看趋势，不足以支撑 1–2 个百分点差异结论。</li>
-        <li><strong>尚未做忠实度评测</strong>：生成提示词要求只依据参考资料作答，但这是提示词约束，不是硬保证。</li>
-        <li><strong>入库与元数据</strong>：同步上传，无幂等键、任务租约与 SQL 事实源。</li>
-      </ul>
-      <p>
-        下一步按价值排序：把语料扩到千级、候选池扩到 50+ 后复验 doc2query 与 Rerank 并重扫阈值；做 Harness 联动的端到端评测；
-        再补异步入库、ACL 与标准化 Citation。
-      </p>
 
       <h2>我的工作与复现</h2>
       <p>
-        该项目由我独立设计并实现：检索服务与领域契约、三个消费端（Web / harness 内置工具 / MCP）、
-        阈值弃权链路、芭乐主题 Vue 前端、golden set 评测框架与四组对照实验，共计 109 次小步提交。
-        本地 <code>backend/.env</code> 会污染默认配置测试，复跑测试时需清空 <code>LLM_*</code> 三项。
+        该项目由我独立设计并实现：文档入库链路、检索与生成服务、三个消费端（Web / Agent 内置工具 / MCP）、
+        拒答机制、Vue 前端界面，以及 golden set 评测框架。
       </p>
       <p>
         源码仓库：<a href="https://github.com/Soleil-gzm/bale-knowledge">github.com/Soleil-gzm/bale-knowledge</a>
@@ -259,14 +212,8 @@ cd frontend
 npm ci
 npm run dev
 
-# 测试（隔离本地 .env 中的 LLM_* 配置）
-LLM_API_KEY= LLM_BASE_URL= LLM_MODEL= python -m pytest -q
-
-# 评测（真实向量基线：阈值扫描）
-python -m eval.runner --backend ollama \
-  --db-path eval/.milvus-db/eval.db \
-  --thresholds 0.3,0.4,0.5,0.55,0.6,0.65,0.7 \
-  --out eval/reports/ollama-baseline.md</code></pre>
+# 测试
+python -m pytest -q</code></pre>
 
       <div class="next-prev">
         <a href="../../index.html">
