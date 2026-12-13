@@ -81,6 +81,13 @@
         这个项目要解决的就是这三件事：让 Agent 的每一步操作<strong>可治理、可回滚、可评测</strong>。
       </p>
 
+      <figure class="figure">
+        <img src="../../assets/img/harness-architecture.svg"
+          alt="Coding Agent 架构：ReAct 循环、工具注册表、影子检查点、SQLite 会话、沙箱执行与黄金题集评测"
+          loading="lazy">
+        <figcaption>运行时分为执行循环、工具治理、状态与观测、评测体系四条带。</figcaption>
+      </figure>
+
       <h2>实际实现了什么功能</h2>
       <div class="decisions">
         <article class="decision">
@@ -156,14 +163,14 @@
 
       <h2>技术亮点</h2>
 
-      <h3>评测隔离三份工作区，把「作弊」单独计数</h3>
+      <h3>三工作区隔离的防作弊评测</h3>
       <p>
         评测时用三份工作区隔离：<code>pristine</code> 保存只读基准、<code>agent workspace</code> 是模型唯一可见目录、
         <code>verification</code> 在隐藏测试注入后做验收。完整性约束禁止改动测试文件、验证器与依赖锁，
         扫描 <code>skip/xfail</code> 等投机标记，违规直接判失败——防止 Agent 「通过改测试让自己变对」。
       </p>
 
-      <h3>先怀疑评测，再怀疑模型</h3>
+      <h3>评测口径的自我校验</h3>
       <p>
         首轮评测里「任务没通过」和「评测自己有 bug」曾经被混在一起：一次排查发现，
         是运行时自己的会话数据库写进了工作区，被完整性检查误判成 Agent 改动。
@@ -171,19 +178,11 @@
         这条经验沉淀成了流程：<strong>效果对不上时，先验证评测链路本身是干净的</strong>。
       </p>
 
-      <h3>服务化：同一套内核，CLI 与 HTTP 双入口</h3>
+      <h3>同一内核，CLI 与 HTTP 双入口</h3>
       <p>
         CLI 调试与 HTTP API 共享同一个执行内核，对外提供 SSE 流式输出，本地调试与线上服务行为一致。
         HTTP 侧支持 Bearer 认证、限流与异步审批（写操作挂起等待批准，超时默认拒绝）。
       </p>
-
-      <h2>架构</h2>
-      <figure class="figure">
-        <img src="../../assets/img/harness-architecture.svg"
-          alt="Coding Agent 架构：ReAct 循环、工具注册表、影子检查点、SQLite 会话、沙箱执行与黄金题集评测"
-          loading="lazy">
-        <figcaption>运行时分为执行循环、工具治理、状态与观测、评测体系四条带。</figcaption>
-      </figure>
 
       <h2>与 Bale Knowledge 的联动</h2>
       <ul>
