@@ -143,23 +143,21 @@
 
       <h2>运行演示</h2>
       <p>
-        下面是一次<strong>真实运行</strong>的完整闭环：给 <code>app.py</code> 的 <code>greet()</code> 加一行 docstring。
-        工具调用、diff、checkpoint、trace 与 undo 都是运行产物，不是模拟动画。
+        下面是一次<strong>真实运行</strong>的完整闭环：用 DeepSeek 模型驱动 Agent 完成一次代码修复——
+        从读取失败测试、定位问题、修改代码，到重新跑测试验证修复生效。
+        工具调用、diff、checkpoint 都是运行产物，不是模拟动画。
       </p>
       <figure class="figure">
-        <video controls preload="metadata" poster="../../assets/harness/demo-poster.png"
-          width="1280" height="720" aria-label="完整闭环演示视频，55 秒">
-          <source src="../../assets/harness/local-sandbox-loop.mp4" type="video/mp4">
+        <video controls preload="metadata" poster="../../assets/harness/deepseek-fix-poster.png"
+          width="1280" height="720" aria-label="DeepSeek 驱动的代码修复闭环演示视频">
+          <source src="../../assets/harness/deepseek-fix-loop.mp4" type="video/mp4">
           浏览器不支持 HTML5 视频，可
-          <a href="../../assets/harness/local-sandbox-loop.mp4">下载视频</a>观看。
+          <a href="../../assets/harness/deepseek-fix-loop.mp4">下载视频</a>观看。
         </video>
         <figcaption>
-          55 秒：run → 工具调用 → diff / checkpoint → trace / report → undo 回滚。
+          完整闭环：读取失败测试 → 定位问题 → 修改代码 → 重跑测试验证修复。
         </figcaption>
       </figure>
-      <p class="small muted">
-        真实参数：本地 <code>qwen3:8b</code> · 6 轮迭代 · 5 次工具调用 · 14,071 tokens · 约 125 秒 · 1 个 checkpoint。
-      </p>
 
       <h2>技术亮点</h2>
 
