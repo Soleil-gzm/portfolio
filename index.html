@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LLM Agent · Runtime &amp; Evaluation | Portfolio</title>
-  <meta name="description" content="LLM Agent 工程作品集：Coding Agent Harness（工具治理、沙箱、golden-v1 可复现评测）与 Bale Knowledge（只读 MCP 工具 search_knowledge、一份检索服务三个消费端、49 块 / 42 题确定性评测），以及对话数据生成清洗链路。">
+  <title>郭梓萌 · 大模型应用开发作品集 | Agent · RAG · 评测</title>
+  <meta name="description" content="郭梓萌的大模型应用开发作品集：一个能自动定位、修复、验证代码的 Coding Agent，和一个带出处引用、不知道就拒答的企业知识库问答系统；两者已通过 MCP 协议真实打通。">
   <meta name="theme-color" content="#f7f5f0">
   <link rel="stylesheet" href="assets/css/site.css">
   <script src="assets/js/site.js" defer></script>
@@ -16,15 +16,13 @@
     <div class="wrap-wide">
       <a class="brand" href="index.html">
         <span class="brand-mark" aria-hidden="true">GZ</span>
-        <span>Agent Runtime · RAG · Evaluation</span>
+        <span>大模型应用工程 · Agent · RAG</span>
       </a>
       <nav class="site-nav" aria-label="主导航">
         <a href="index.html" aria-current="page">首页</a>
-        <a href="cases/harness/index.html">Bale-harness</a>
-        <a href="cases/knowledge/index.html">bale-knowledge</a>
-        <a href="cases/generator/index.html">生成引擎</a>
-        <a href="cases/pipeline/index.html">数据管线</a>
-        <a class="optional" href="notes/asr-error-modeling.html">补充</a>
+        <a href="cases/harness/index.html">Coding Agent</a>
+        <a href="cases/knowledge/index.html">知识库问答</a>
+        <a href="cases/generator/index.html">工作项目</a>
       </nav>
     </div>
   </header>
@@ -32,44 +30,50 @@
   <main id="main">
     <section class="hero">
       <div class="wrap">
-        <p class="eyebrow">Bale 生态 · Runtime &amp; Knowledge</p>
-        <h1>LLM Agent 工程：从运行时到知识后端</h1>
-        <p class="hero-subtitle">Coding Harness · 本地 RAG 知识库 · MCP 联动</p>
+        <p class="eyebrow">大模型应用开发 · 个人作品集</p>
+        <h1>Coding Agent 与知识库问答：从运行时到知识后端</h1>
+        <p class="hero-subtitle">一个可恢复、可评测的 Coding Agent，与一个带引用、会拒答的企业知识库问答</p>
         <div class="lede">
           <p>
-            我做的不是单个 demo，而是一套面向 Agent 应用开发的基础设施：
-            <strong>Bale Coding Agent Harness</strong> 让 Agent 可停、可续、可审计、可评测；
-            <strong>Bale Knowledge</strong> 把检索做成 Agent 可直接调用的只读工具，并提供可验证证据。
+            我独立完成了两个完整的大模型应用：
+            <strong>Bale Coding Agent</strong>——输入 Issue 后自动完成定位、修复、验证的闭环，
+            支持写操作回滚与断点续跑；
+            <strong>Bale Knowledge</strong>——上传文档后自动向量化入库，提问时先检索私有知识再生成带引用的答案，
+            检索不到时直接拒答，不硬编。
           </p>
           <p>
-            两个项目通过 <strong>MCP 协议</strong>真实联动：Harness 跑编码任务时，通过 <code>search_knowledge</code>
-            检索项目规范与历史文档。工具只返回带 <code>source#chunk_id</code> 与分数的证据，生成与决策交回 Agent Loop。
+            两个项目已通过 <strong>MCP 协议</strong>真实联动：知识库封装为标准只读检索工具，
+            Coding Agent 写代码时可随时查证项目文档，拿到的是带来源与相似度分数的证据片段。
           </p>
-          <p>
-            我关注的不只是让 Agent 跑通一次，而是让它<strong>可被交付</strong>：工具副作用可控、长任务可恢复、
-            效果能被确定性评测证明，检索不到时返回「无匹配」而不是硬编。
-          </p>
+        </div>
+
+        <div class="about" aria-label="关于我">
+          <span class="about-name">郭梓萌</span>
+          <span>软件工程本科（优秀毕业生）｜现就职于研发部，做大模型工程系统开发</span>
+          <span>求职方向：<span class="about-target">大模型应用开发工程师</span></span>
+          <span>平时主力用 Trae / Codex / Cline 这类 AI 编程工具写代码，喜欢第一时间试用新出的 AI 工具，并沉淀成「拆需求 → AI 实现 → 测试验收」的协作流程。</span>
+          <span>联系：<a href="mailto:guozimengG@outlook.com">guozimengG@outlook.com</a></span>
         </div>
 
         <div class="stats" aria-label="关键结果">
           <div class="stat">
             <div class="stat-value">578</div>
-            <div class="stat-label">Harness 全量测试通过（7 skipped）</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value">20</div>
-            <div class="stat-label">golden-v1 任务（三层 oracle · agent 端禁网）</div>
+            <div class="stat-label">Coding Agent 全量测试通过（7 skipped），含 Docker 沙箱与 golden-v1 配对评测</div>
           </div>
           <div class="stat">
             <div class="stat-value">0.952</div>
-            <div class="stat-label">Knowledge 拒答准确率（阈值 0.50，49 块 / 42 题）</div>
+            <div class="stat-label">知识库拒答准确率（49 块 / 42 题 golden set，阈值 0.50，基线 0.810）</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">3 端</div>
+            <div class="stat-label">同一套 RetrievalService 复用：Web 问答 / Agent 内置工具 / MCP search_knowledge</div>
           </div>
         </div>
 
         <div class="actions">
-          <a class="btn btn-primary" href="cases/harness/index.html">Coding Harness</a>
-          <a class="btn" href="cases/knowledge/index.html">bale-knowledge</a>
-          <a class="btn" href="https://github.com/Soleil-gzm/Bale_Coding_Agent_Harness">GitHub</a>
+          <a class="btn btn-primary" href="cases/harness/index.html">Coding Agent 案例</a>
+          <a class="btn" href="cases/knowledge/index.html">知识库问答案例</a>
+          <a class="btn" href="https://github.com/Soleil-gzm/Bale_Coding_Agent_Harness">GitHub 源码</a>
         </div>
       </div>
     </section>
@@ -77,21 +81,28 @@
     <section class="section">
       <div class="wrap">
         <div class="section-head">
-          <h2>Bale 生态：Agent 能跑，还要有知识可用</h2>
+          <h2>一条链路讲清我会什么</h2>
           <span class="section-index">01 / 03</span>
         </div>
-        <div class="lineage">
-          <article class="lineage-step">
-            <h3>运行时底座</h3>
-            <p>Bale Coding Agent Harness：工具按副作用分级、长任务可恢复、效果可评测。让 Agent 不是一次演示，而是可交付的工程。</p>
+        <p class="small muted" style="margin-top:-0.6rem">
+          从数据生产到效果评测，大模型应用开发的四个环节我都实际做过：
+        </p>
+        <div class="chain">
+          <article class="chain-step">
+            <h3>① 数据生产（工作项目）</h3>
+            <p>在公司独立交付对话数据合成、清洗与语义增强系统，单次批量任务 20 万条起稳定运行，交付算法团队日常使用。</p>
           </article>
-          <article class="lineage-step">
-            <h3>知识后端</h3>
-            <p>Bale Knowledge：Agent-native 检索知识库。一份 RetrievalService 同时服务 Web、harness 内置工具与只读 MCP search_knowledge；生产是单路向量 + 阈值 0.50，优化实验留在评测侧。</p>
+          <article class="chain-step">
+            <h3>② Agent 运行时（Coding Agent）</h3>
+            <p>独立设计并实现 Coding Agent：工具治理、ShadowGit 断点恢复、Docker 沙箱隔离，全程 578 项测试。</p>
           </article>
-          <article class="lineage-step">
-            <h3>MCP 联动</h3>
-            <p>两个项目通过 MCP 协议真实联动：Agent 写代码时检索知识库，拿到的是证据片段；检索不到时返回「无匹配」，由 Agent 侧决定如何表达不确定性。</p>
+          <article class="chain-step">
+            <h3>③ 知识后端（知识库问答）</h3>
+            <p>将文档库封装为 Agent 可调用的只读检索工具，答案带来源引用、支持拒答，通过 MCP 协议与 Coding Agent 打通。</p>
+          </article>
+          <article class="chain-step">
+            <h3>④ 效果评测（可复现）</h3>
+            <p>自建 golden set 与配对比较流水线：Agent 改没改对、检索准不准，都能用确定数字回归，而非主观感觉。</p>
           </article>
         </div>
       </div>
@@ -100,48 +111,47 @@
     <section class="section">
       <div class="wrap">
         <div class="section-head">
-          <h2>项目</h2>
+          <h2>两个主推项目</h2>
           <span class="section-index">02 / 03</span>
         </div>
         <div class="cards">
           <a class="card" href="cases/harness/index.html">
             <div class="card-top">
               <h3>Bale Coding Agent Harness</h3>
-              <span class="card-tag live"> golden-v1</span>
+              <span class="card-tag live"> 独立个人项目 · 开源</span>
             </div>
             <dl>
               <dt>问题</dt>
-              <dd>Agent 演示能跑通，但工具副作用不可控、长任务不可续、效果无法证明。</dd>
-              <dt>我的角色</dt>
-              <dd>独立设计并实现运行时、沙箱、服务化与评测体系。</dd>
-              <dt>关键手段</dt>
-              <dd>副作用分级 + 审批、turn 级恢复、Docker 沙箱、三层 oracle、防作弊、冻结 baseline。</dd>
-              <dt>证据</dt>
-              <dd>578 tests passed；20 题容器执行评测（判定在宿主）；修复评测假阴性 12/20 → 15/20，无回归。</dd>
+              <dd>演示型 Agent 只能跑通一次：工具副作用不可控、长任务中断不可续、效果好坏无可复现的证明。</dd>
+              <dt>实现</dt>
+              <dd>工具按 read/write/exec 副作用分级与审批、ShadowGit 快照与 SQLite 断点续跑、Docker 禁网沙箱、20 题 golden-v1 配对评测。</dd>
+              <dt>结果</dt>
+              <dd>578 项测试通过；修复评测假阴性后 golden 任务从 12/20 提升到 15/20，无回归。</dd>
             </dl>
-            <span class="card-more">查看架构与评测 →</span>
+            <span class="card-more">查看演示视频与架构 →</span>
           </a>
 
           <a class="card" href="cases/knowledge/index.html">
             <div class="card-top">
-              <h3>Bale Knowledge（本地 RAG 知识库）</h3>
+              <h3>Bale Knowledge（企业知识库问答）</h3>
               <span class="card-tag live">MCP 联动</span>
             </div>
             <dl>
               <dt>问题</dt>
-              <dd>RAG demo 绑死云端向量库 + OpenAI；检索逻辑无法被 Agent 框架复用，检索不到时硬编。</dd>
-              <dt>我的角色</dt>
-              <dd>独立设计并实现检索服务、三个消费端、只读 MCP 工具与 golden set 评测。</dd>
-              <dt>关键手段</dt>
-              <dd>一份 RetrievalService → Web / harness 内置工具 / MCP search_knowledge；evidence-only + 只读注解；阈值 0.50；RRF / Rerank / doc2query 仅评测。</dd>
-              <dt>证据</dt>
-              <dd>49 块 / 42 题；Recall@5 0.882、MRR 0.809、拒答准确率 0.952（基线 0.810）；243 passed / 1 skipped。</dd>
+              <dd>云端 RAG demo 绑死第三方服务、检索不到时硬编答案；检索逻辑无法被其他 Agent 框架复用。</dd>
+              <dt>实现</dt>
+              <dd>多格式文档异步向量化入库、相似度阈值过滤、带证据引用的 RAG 问答与拒答机制；同一份 RetrievalService 复用至 Web / Agent 内置工具 / MCP search_knowledge 三端。</dd>
+              <dt>结果</dt>
+              <dd>49 块 / 42 题 golden set：Recall@5 0.882、拒答准确率 0.952（基线 0.810）；243 项测试通过。</dd>
             </dl>
-            <span class="card-more">查看架构与界面 →</span>
+            <span class="card-more">查看界面与检索设计 →</span>
           </a>
         </div>
 
-        <h3 style="margin-top:2.5rem;font-size:15px;color:var(--text-mid)">其他项目</h3>
+        <h3 style="margin-top:2.5rem;font-size:15px;color:var(--text-mid)">工作中交付的大模型工程系统</h3>
+        <p class="small muted" style="margin-top:0.2rem">
+          以下是我在公司独立设计并交付的系统（涉及业务，仅展示架构与设计取舍）。它们是上述两个应用的上游——我理解训练数据从哪来、如何清洗与增强。
+        </p>
         <div class="cards" style="margin-top:1rem">
           <a class="card" href="cases/generator/index.html">
             <div class="card-top">
@@ -150,27 +160,23 @@
             </div>
             <dl>
               <dt>问题</dt>
-              <dd>纯 LLM 生成不可控、不可复现，条件组合难以覆盖和审计。</dd>
-              <dt>关键手段</dt>
-              <dd>概率矩阵、条件解析、4 种特殊场景模块处理策略、缓存指纹、分片续跑。</dd>
-              <dt>证据</dt>
-              <dd>条件引擎 55 tests passed；输入前置校验、缓存指纹与分片续跑。</dd>
+              <dd>人工编写对话效率低、场景组合难覆盖；纯 LLM 生成不可控、不可复现。</dd>
+              <dt>实现</dt>
+              <dd>配置驱动的批量生成引擎：概率矩阵、条件解析、缓存指纹与分片续跑，交付算法团队日常使用。</dd>
             </dl>
             <span class="card-more">查看设计取舍 →</span>
           </a>
 
           <a class="card" href="cases/pipeline/index.html">
             <div class="card-top">
-              <h3>清洗与语义增强流水线</h3>
+              <h3>对话数据清洗与语义增强流水线</h3>
               <span class="card-tag">私有 · 仅架构</span>
             </div>
             <dl>
               <dt>问题</dt>
-              <dd>语义重复、人工数据无噪声、样本分布不均、ASR 错误难以模拟。</dd>
-              <dt>关键手段</dt>
-              <dd>5 步流水线、8 类增强器、ASR 噪声双通道匹配、断点续跑。</dd>
-              <dt>证据</dt>
-              <dd>72 tests passed；Agent 以插件接入，输出契约固定。</dd>
+              <dd>合成数据过于规整、缺少真实电话对话特征；语义重复、分布不均、ASR 转写错误难以模拟。</dd>
+              <dt>实现</dt>
+              <dd>5 步清洗流水线、8 类语义增强器、ASR 噪声双通道匹配；以插件方式接入 Agent，输出契约固定。</dd>
             </dl>
             <span class="card-more">查看流水线设计 →</span>
           </a>
@@ -181,35 +187,21 @@
     <section class="section">
       <div class="wrap">
         <div class="section-head">
-          <h2>证据与边界</h2>
+          <h2>项目边界与证据</h2>
           <span class="section-index">03 / 03</span>
         </div>
-        <div class="evidence">
-          <div><b>578 tests</b>Harness 全量测试（7 Docker 集成默认跳过）</div>
-          <div><b>20 tasks</b>golden-v1 三层 oracle · agent 端禁网</div>
-          <div><b>0.952</b>Knowledge 拒答准确率 · Recall@5 0.882 · 49 块 / 42 题</div>
-          <div><b>MCP</b>两个项目真实联动 · search_knowledge 工具</div>
-        </div>
-
         <div class="callout warn">
-          <span class="callout-title">项目说明</span>
+          <span class="callout-title">项目边界说明</span>
           <p>
-            <strong>Bale Coding Agent Harness</strong> 由我独立设计并实现：运行时、沙箱、服务化与评测体系。
-            评测基于本地 <code>qwen3:8b</code>、<code>repeat=1</code>、20 题单次运行；
-            「假阴性修复」提升的是评测正确性，不代表模型能力变化。
+            <strong>Bale Coding Agent Harness</strong> 由我独立设计并实现。评测使用本地 <code>qwen3:8b</code>、20 题单次运行；
+            通过数从 12 提升到 15 来自评测口径的修复，不代表模型能力变化。
           </p>
           <p>
-            <strong>Bale Knowledge</strong> 是 Agent 可调用的本地检索知识库：生产单路 dense 向量 + 阈值 0.50，
-            评测基于 <code>eval/fixtures/golden_set.json</code>（49 块 / 42 题，可回答 34 / 超纲 8）。
-            BM25 / RRF / Rerank / 查询改写只在 <code>eval/</code>，未上生产；生成端走 OpenAI-compatible 适配器，当前指向本地 Ollama <code>qwen3:8b</code>。
+            <strong>Bale Knowledge</strong> 的生产链路是本地单路向量检索 + 相似度阈值 0.50；BM25、RRF 混合、Rerank 等优化实验只留在评测目录，未上生产。
+            两个项目的 MCP 联动是真实链路，但尚未做「有 / 无知识库时 Agent 成功率差异」的端到端对照，因此不宣称联动带来指标提升。
           </p>
           <p>
-            两个项目的 MCP 联动是真实链路，但<strong>尚未做端到端评测</strong>（即「有 / 无知识库时 Agent 任务成功率差异」），
-            因此不宣称联动带来指标提升。
-          </p>
-          <p>
-            对于涉及公司业务的项目（对话生成引擎、清洗流水线），我仅展示本人负责的架构与设计取舍，
-            不公开业务数据、对话原文或客户信息。
+            涉及公司业务的项目（生成引擎、清洗流水线），我仅展示本人负责的架构与设计取舍，不公开业务数据、对话原文或客户信息。
           </p>
         </div>
       </div>
@@ -218,13 +210,12 @@
 
   <footer class="site-footer">
     <div class="wrap-wide">
-      <span>© 2026 GUO Zimeng · 作品集内容依据实际项目事实整理</span>
+      <span>© 2026 郭梓萌 · 作品集内容依据实际项目事实整理</span>
       <div class="footer-links">
-        <a href="cases/harness/index.html">Bale-harness</a>
-        <a href="cases/knowledge/index.html">bale-knowledge</a>
-        <a href="notes/asr-error-modeling.html">ASR 错误建模</a>
-        <a href="notes/intent-clustering.html">意图聚类</a>
+        <a href="mailto:guozimengG@outlook.com">guozimengG@outlook.com</a>
         <a href="https://github.com/Soleil-gzm/Bale_Coding_Agent_Harness">GitHub</a>
+        <a href="notes/asr-error-modeling.html">ASR 错误建模（补充）</a>
+        <a href="notes/intent-clustering.html">意图聚类（补充）</a>
       </div>
     </div>
   </footer>
