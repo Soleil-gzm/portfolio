@@ -80,6 +80,13 @@
         这个项目要解决的就是这两件事：让答案<strong>有出处可核对</strong>、让知识库<strong>成为 Agent 可调用的外部事实来源</strong>。
       </p>
 
+      <figure class="figure">
+        <img src="../../assets/img/kb-architecture.svg"
+          alt="Bale Knowledge 架构：文档摄取、单路向量检索、阈值过滤、带引用的问答，以及封装为 MCP 工具"
+          loading="lazy">
+        <figcaption>生产链路：文档上传 → 切分 → 本地 Embedding → 向量库 → 阈值过滤 → 带引用生成。</figcaption>
+      </figure>
+
       <h2>实际实现了什么功能</h2>
       <div class="decisions">
         <article class="decision">
@@ -179,14 +186,6 @@ ServiceContainer.retrieval ┼─ harness 内置 SearchKnowledgeTool（HTTP 工�
         用这套框架把相似度阈值 0.50 从「拍脑袋」变成了有数据支撑的选择：它是拒答准确率最高点（0.952），
         同时保持 Recall@5 0.882；降到 0.30 召回只多 0.03，拒答准确率却掉到 0.810。
       </p>
-
-      <h2>架构</h2>
-      <figure class="figure">
-        <img src="../../assets/img/kb-architecture.svg"
-          alt="Bale Knowledge 架构：文档摄取、单路向量检索、阈值过滤、带引用的问答，以及封装为 MCP 工具"
-          loading="lazy">
-        <figcaption>生产链路：文档上传 → 切分 → 本地 Embedding → 向量库 → 阈值过滤 → 带引用生成。</figcaption>
-      </figure>
 
       <h2>与 Bale Coding Agent 的联动</h2>
       <ul>
